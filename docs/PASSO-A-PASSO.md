@@ -86,3 +86,5 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 - Ler `docs/CONTRATO-API.md` com as telas ao lado e verificar se cada campo e endpoint aparece em alguma tela.
 
 **Atualização do Passo 2 (pedido do Luciano):** incluídos no contrato os dados do usuário (`GET` e `PUT /api/me`) e os contatos de emergência (`GET`, `POST`, `PUT` e `DELETE /api/emergency-contacts`), com limite de 3 contatos e o primeiro como principal. A "palavra-chave" citada no pedido não aparece nas telas e ficou como pergunta (6) em "Falta esclarecer".
+
+**Atualização do Passo 2 (API completa em C#):** a API Java não será entregue, então o contrato passou a incluir a parte que seria dela (SCRUM-16: regras, golpes e telemetria). Como o Jira só tem uma frase sobre isso, o conteúdo foi derivado das telas: motor de análise interno com 5 regras de risco, campo `scamType` e `POST /api/telemetry/events` (anônimo). O risco passa a ser calculado pela própria API C# (pergunta 2 resolvida).
