@@ -1,5 +1,6 @@
 <div align="center">
-  <img src="caminho/para/sua/logo-digital-protect.png" alt="Digital Protect Logo" width="240"/>
+ <img width="1058" height="900" alt="image" src="https://github.com/user-attachments/assets/4df9353c-10c4-4439-bc3d-2070509d26dc" />
+
   
   # 🛡️ Family Shield
   **Proteção comportamental e prevenção contra golpes digitais para quem mais precisa.**
