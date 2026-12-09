@@ -1,4 +1,4 @@
-# FamilyShield: passo a passo do backend
+﻿# FamilyShield: passo a passo do backend
 
 Diário do que foi feito e por quê. Atualizado a cada passo.
 
@@ -21,7 +21,7 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 |---|---|---|
 | 0 | Preparação do projeto | feito |
 | 1 | Banco (Postgres no Docker) e EF Core | feito e testado pelo Marco (container e migration funcionando) |
-| 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | bloqueado: sem acesso ao Figma |
+| 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | rascunho pronto em `docs/CONTRATO-API.md`; 10 dúvidas para o Luciano |
 | 3 | Validação do JWT do Supabase e rota protegida | |
 | 4 | Primeiro CRUD (entidade definida pelo contrato) | |
 | 5 | Swagger com Bearer (dev) | |
@@ -68,3 +68,19 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 2. Na raiz: `docker compose up -d` e depois `docker compose ps` (o serviço `db` deve estar `running`).
 3. Aplicar a migration: `dotnet ef database update --project FamilyShield`.
 4. Conferir: `docker exec familyshield-db psql -U familyshield -d familyshield -c "\dt"` deve listar a tabela `__EFMigrationsHistory`.
+
+
+---
+
+## Passo 2: Contrato da API (SCRUM-17)
+
+**O que foi feito**
+- Leitura das 8 telas exportadas em `docs/telas/FamilyShield.png` (o Figma não pôde ser lido por MCP: a conta do Marco é só de visualização).
+- `docs/CONTRATO-API.md`: 5 endpoints propostos (início, análise de mensagem, análise de link, consulta de análise, alertas), formato comum da análise e 3 endpoints bloqueados por dúvidas (perfil, verificação guiada, configurações).
+- 10 perguntas em "Falta esclarecer", seguindo a regra do `CLAUDE.md` de não inventar requisito.
+
+**Por quê**
+- O contrato vem antes do código: ele define entidades e rotas a partir do que o app realmente mostra.
+
+**Como conferir**
+- Ler `docs/CONTRATO-API.md` com as telas ao lado e verificar se cada campo e endpoint aparece em alguma tela.
