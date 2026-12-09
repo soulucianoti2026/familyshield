@@ -8,7 +8,9 @@
 ## Projeto
 
 - Hackathon +Devs2Blu — equipe FamilyShield - Core.
-- API em C# — Serviço de Análise de Links, Domínios e Alertas.
+- API em C# — Serviço de Análise de Links, Domínios e Alertas, incluindo
+  regras de risco, catálogo de golpes e telemetria (a API Java prevista na
+  SCRUM-16 não será entregue; decisão de 09/12/2026, a API é toda em C#).
 - Marco Antônio da Silva Fernandes — Backend Dev / API C#.
 - Relator das tarefas no Jira: Luciano Azevedo Almeida (Tech lead e Flutter Dev).
 - Telas do app: Luciano, no Figma — são a base do contrato.
@@ -31,22 +33,25 @@ não existe.
   a API deve fazer — regra, validação ou fluxo que não aparece na tela —
   anotar em "Falta esclarecer" e perguntar ao Luciano no Jira antes de
   definir o endpoint.
-- Domínios da API: análise de links, domínios e alertas. Se um endpoint
-  não se encaixar em um desses três, desconfiar — pode estar fora do escopo.
+- Domínios da API: análise de links, domínios e alertas (com regras de
+  risco, golpes e telemetria), mais dados do usuário e contatos de
+  emergência, estes dois a pedido do Luciano. Se um endpoint não se
+  encaixar nesses domínios, desconfiar — pode estar fora do escopo.
+- O contrato vigente fica em `docs/CONTRATO-API.md`.
 
 ## Arquitetura decidida para o MVP
 
 - Fluxo: App Flutter (iOS/Android) → AWS API Gateway → AWS Lambda / App Runner (API C#) → Supabase PostgreSQL.
-- Banco de dados: **PostgreSQL no Supabase**. Tabelas: Usuários, Contatos de emergência, URLs, Análise de Links, Alertas.
+- Banco de dados: **PostgreSQL no Supabase**. Tabelas: Usuários, Contatos de emergência, URLs, Análise de Links, Alertas, Eventos de telemetria (anônimos, sem identificação do usuário).
 - Auth: Supabase Auth para gestão de usuários e sessões. Storage: Supabase Storage para anexos, imagens e arquivos, se precisar.
 - Credenciais e conexão com o banco via AWS Secrets Manager. Não commitar connection string, senha ou chave no código.
 - A API persiste análises, links e alertas no PostgreSQL. Histórico e consulta de análises antigas fazem parte do escopo.
 - A API em si continua stateless (sem sessão guardada em memória no servidor); a persistência fica no PostgreSQL.
-- Integração com Java (se houver outro serviço do time): serviços separados
-  conversando por **REST, HTTP e JSON**. Não compartilhar o mesmo banco
-  direto entre os dois, nem tentar chamar código Java de dentro do C# (ou
-  vice-versa). Com o Swagger/OpenAPI pronto, o outro lado pode gerar o
-  cliente automaticamente.
+- Não há serviço Java: regras, golpes e telemetria ficam dentro da API C#.
+  Se algum serviço externo voltar a existir, a integração é por
+  **REST, HTTP e JSON**, sem compartilhar o mesmo banco e sem chamar código
+  de uma linguagem dentro da outra. Com o Swagger/OpenAPI pronto, o outro
+  lado pode gerar o cliente automaticamente.
 
 ## Como trabalhar
 
