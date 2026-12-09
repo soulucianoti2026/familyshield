@@ -10,9 +10,10 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 - **Banco no desenvolvimento:** PostgreSQL em Docker. Produção: Supabase.
 - **Git apenas local** por enquanto (o time ainda não definiu GitHub ou GitLab).
 - **Idioma do código:** nomes de classes, variáveis, rotas e propriedades em **inglês**. Somente os **comentários** (e esta documentação) em português.
-- **Hash de senha:** `PasswordHasher<T>` do próprio .NET (`Microsoft.Extensions.Identity.Core`) no lugar do BCrypt, por escolha do Marco (é o que foi usado no curso). Ele gera salt automaticamente e guarda tudo em uma única string.
-- **Cadastro já devolve o token JWT**, para o usuário ficar logado logo após se cadastrar.
-- **Entidade de exemplo:** `Familiar`, com Id `Guid`.
+- **Auth: Supabase Auth** (decisão da equipe, registrada no `CLAUDE.md`). O app Flutter cadastra e loga direto no Supabase, que já devolve o token. A API C# só **valida** esse JWT. Por isso não há `PasswordHasher`, BCrypt nem endpoints de register/login na API. (Substitui a decisão anterior de auth própria.)
+- **Escopo da API C#:** análise de links, domínios e alertas (SCRUM-15). Regras, golpes e telemetria são da API Java (SCRUM-16).
+- **Ordem do Jira:** SCRUM-17 (contrato a partir das telas) vem antes dos endpoints; Swagger (SCRUM-18/19) por último.
+- **Sem endpoint sem tela:** o CRUD de `Familiar` foi descartado. A entidade de exemplo virá do contrato (candidatas: `Url` ou `Alert`).
 
 ## Plano
 
@@ -20,11 +21,11 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 |---|---|---|
 | 0 | Preparação do projeto | feito |
 | 1 | Banco (Postgres no Docker) e EF Core | |
-| 2 | Usuário, BCrypt, JWT e cadastro (devolve token) | |
-| 3 | Login | |
-| 4 | Rota protegida `GET /api/auth/me` | |
-| 5 | Swagger com Bearer | |
-| 6 | CRUD de Familiar | |
+| 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | bloqueado: sem acesso ao Figma |
+| 3 | Validação do JWT do Supabase e rota protegida | |
+| 4 | Primeiro CRUD (entidade definida pelo contrato) | |
+| 5 | Swagger com Bearer (dev) | |
+| 6 | Demais endpoints do contrato, um por vez | |
 | 7 | ProblemDetails e CORS | |
 | 8 | `/health` e Dockerfile | |
 | 9 | Guia AWS (Secrets Manager, App Runner, API Gateway, IAM) | |
