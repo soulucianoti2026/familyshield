@@ -20,7 +20,7 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 | # | Passo | Status |
 |---|---|---|
 | 0 | Preparação do projeto | feito |
-| 1 | Banco (Postgres no Docker) e EF Core | código pronto; falta testar com o Docker ligado |
+| 1 | Banco (Postgres no Docker) e EF Core | feito e testado pelo Marco (container e migration funcionando) |
 | 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | bloqueado: sem acesso ao Figma |
 | 3 | Validação do JWT do Supabase e rota protegida | |
 | 4 | Primeiro CRUD (entidade definida pelo contrato) | |
