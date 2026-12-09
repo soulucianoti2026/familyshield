@@ -22,10 +22,11 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 | 0 | Preparação do projeto | feito |
 | 1 | Banco (Postgres no Docker) e EF Core | feito e testado pelo Marco (container e migration funcionando) |
 | 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | rascunho pronto em `docs/CONTRATO-API.md`; 10 dúvidas para o Luciano |
-| 3 | Autenticação (token sem login com senha; depende da pergunta 3 do contrato) | |
+| 3 | Autenticação: validação do JWT do login anônimo do Supabase (precisa do projeto Supabase criado) | |
 | 4 | Dados do usuário: `GET` e `PUT /api/me` | |
-| 5 | Contatos de emergência (CRUD) e palavra-chave | |
+| 5 | Contatos de emergência (CRUD, sem contato principal) | |
 | 6 | Swagger com Bearer (dev) | |
+| 6.1 | Análises: motor de risco, histórico, alertas e início | |
 | 7 | ProblemDetails e CORS | |
 | 8 | `/health` e Dockerfile | |
 | 9 | Guia AWS (Secrets Manager, App Runner, API Gateway, IAM) | |
@@ -90,3 +91,5 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 **Atualização do Passo 2 (API completa em C#):** a API Java não será entregue, então o contrato passou a incluir a parte que seria dela (SCRUM-16: regras, golpes e telemetria). Como o Jira só tem uma frase sobre isso, o conteúdo foi derivado das telas: motor de análise interno com 5 regras de risco, campo `scamType` e `POST /api/telemetry/events` (anônimo). O risco passa a ser calculado pela própria API C# (pergunta 2 resolvida).
 
 **Atualização do Passo 2 (respostas do Luciano):** o MVP ficou reduzido ao cadastro (tela 1), contatos de emergência (tela 2) e palavra-chave, sem login com senha. Os endpoints de análise, alertas, início, verificação e telemetria foram **adiados** e continuam descritos no contrato. Pendentes: como obter o token sem login, a palavra-chave (código da v2) e a regra do contato principal. O plano acima foi reordenado de acordo.
+
+**Atualização do Passo 2 (decisões do Marco):** as análises **entram no MVP** (isto corrige a leitura anterior de que ficariam para depois). Login anônimo do Supabase; usuário só com os dados da tela 1 (nome e telefone obrigatórios, e-mail opcional); palavra-chave por usuário; contatos de emergência com nome e telefone obrigatórios e o mesmo peso (sem contato principal). Verificação guiada e telemetria aguardam confirmação.
