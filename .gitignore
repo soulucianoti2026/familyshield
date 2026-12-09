@@ -1,0 +1,13 @@
+# Build
+bin/
+obj/
+
+# IDEs
+.idea/
+.vs/
+*.user
+
+# Segredos: nunca versionar
+.env
+appsettings.Secrets.json
+*.pfx
