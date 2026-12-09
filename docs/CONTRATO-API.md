@@ -1,37 +1,47 @@
 ﻿# Contrato da API C# (SCRUM-17)
 
-Rascunho montado a partir das 8 telas (`docs/telas/FamilyShield.png`). Regra do projeto: **nenhum endpoint sem tela**. O que a tela não deixa claro está em "Falta esclarecer" e deve ser perguntado ao Luciano no Jira antes de implementar.
+Rascunho montado a partir das 8 telas (`docs/telas/FamilyShield.png`). Regra do projeto: **nenhum endpoint sem tela**. O que a tela não deixa claro está em "Em aberto" e deve ser perguntado ao Luciano antes de implementar.
 
 Escopo da API C# (SCRUM-15) **e da parte que seria da API Java (SCRUM-16)**: análise de links, domínios e alertas, mais regras de risco, catálogo de golpes e telemetria. A decisão de 09/12/2026 é entregar a API completa em C#, sem API Java. O Jira só descreve a parte Java como "regras, golpes e telemetria" (SCRUM-16); o que ela contém aqui foi derivado das telas.
+
+## Escopo do MVP (respostas do Luciano, 09/12/2026)
+
+Pelo WhatsApp (`docs/RESPOSTAS-LUCIANO.md`), o Luciano respondeu que no MVP "não precisa ter login e senha, apenas o cadastro do usuário, os nomes e celulares de contato e a palavra chave", e que "teremos apenas os itens da resposta 1. Cadastro".
+
+Leitura adotada neste contrato: **o MVP cobre só as telas 1 e 2 (cadastro e contatos) e a palavra-chave.**
+- **No MVP:** endpoints 8 a 13 (dados do usuário e contatos de emergência). A palavra-chave entra quando seus detalhes forem conhecidos (pergunta 2 de "Em aberto").
+- **Adiado (fora do MVP):** endpoints 1 a 7 e 14 e o motor de análise. Continuam descritos abaixo para a etapa seguinte, mas **não serão implementados agora**.
+
+Essa leitura é a nossa; a resposta do Luciano é curta. Ela está na pergunta 1 de "Em aberto" para confirmação.
 
 ## Convenções
 
 - Rotas em inglês, prefixo `/api`. JSON em `camelCase`. IDs são `Guid`.
-- **Autenticação:** `Authorization: Bearer <JWT do Supabase>` em todos os endpoints, exceto `/health`. A API só valida o token; cadastro e login ficam no Supabase Auth.
+- **Autenticação:** `Authorization: Bearer <JWT>` em todos os endpoints, exceto `/health`. Como o MVP não terá login com senha, **como o app obtém o token está em aberto** (pergunta 3). A proposta é o login anônimo do Supabase Auth (sem senha), com a API validando o JWT emitido por ele.
 - **Erros:** `ProblemDetails` (RFC 7807). Códigos esperados: `400` validação, `401` sem token ou token inválido, `404` não encontrado (ou de outro usuário), `500` erro inesperado.
-- **Risco:** `riskScore` inteiro de 0 a 100 e `riskLevel`. A tela só mostra `High` (92 e 88). As faixas de cada nível estão propostas na pergunta 3 de "Falta esclarecer".
+- **Risco:** `riskScore` inteiro de 0 a 100 e `riskLevel`. A tela só mostra `High` (92 e 88). As faixas de cada nível estão propostas na lista "Adiado" de "Em aberto".
 - Todo dado pertence ao usuário logado (`sub` do JWT). Um usuário nunca enxerga dado de outro.
 
 ## Endpoints propostos
 
 | # | Tela | Método e rota | Resumo | Situação |
 | --- | --- | --- | --- | --- |
-| 1 | 3 Início | `GET /api/home` | Resumo da tela inicial | proposto |
-| 2 | 4 Análise da mensagem | `POST /api/analyses/messages` | Analisa um texto de mensagem | proposto |
-| 3 | 7 Análise do link | `POST /api/analyses/links` | Analisa um link (com a mensagem que o trouxe) | proposto |
-| 4 | 4 e 7 | `GET /api/analyses/{id}` | Reabre uma análise já feita | proposto |
-| 5 | Aba Atividade (sem tela própria) | `GET /api/analyses` | Histórico de análises, mais recentes primeiro, paginado | proposto (depende da pergunta 5) |
-| 6 | 3 Início | `GET /api/alerts` | Alertas de alto risco do usuário | proposto |
-| 7 | 5 e 6 Verificação guiada | `POST /api/analyses/{id}/verification` | Registra as respostas do questionário | proposto (depende da pergunta 4) |
-| 8 | 1 e 8 | `GET /api/me` | Dados do usuário logado | proposto (pedido do Luciano) |
-| 9 | 1 e 8 | `PUT /api/me` | Cria ou atualiza nome e celular do usuário | proposto (pedido do Luciano) |
-| 10 | 2 e 8 | `GET /api/emergency-contacts` | Lista os contatos de emergência (até 3) | proposto (pedido do Luciano) |
-| 11 | 2 | `POST /api/emergency-contacts` | Cadastra um contato de emergência | proposto (pedido do Luciano) |
-| 12 | 2 e 8 | `PUT /api/emergency-contacts/{id}` | Edita um contato | proposto (pedido do Luciano) |
-| 13 | 2 e 8 | `DELETE /api/emergency-contacts/{id}` | Remove um contato | proposto (pedido do Luciano) |
-| 14 | 5, 6 e 8 | `POST /api/telemetry/events` | Recebe eventos anônimos de uso (telemetria) | proposto (ex-API Java; depende das perguntas 9 e 10) |
+| 1 | 3 Início | `GET /api/home` | Resumo da tela inicial | adiado (fora do MVP) |
+| 2 | 4 Análise da mensagem | `POST /api/analyses/messages` | Analisa um texto de mensagem | adiado (fora do MVP) |
+| 3 | 7 Análise do link | `POST /api/analyses/links` | Analisa um link (com a mensagem que o trouxe) | adiado (fora do MVP) |
+| 4 | 4 e 7 | `GET /api/analyses/{id}` | Reabre uma análise já feita | adiado (fora do MVP) |
+| 5 | Aba Atividade (sem tela própria) | `GET /api/analyses` | Histórico de análises, mais recentes primeiro, paginado | adiado (fora do MVP) |
+| 6 | 3 Início | `GET /api/alerts` | Alertas de alto risco do usuário | adiado (fora do MVP) |
+| 7 | 5 e 6 Verificação guiada | `POST /api/analyses/{id}/verification` | Registra as respostas do questionário | adiado (fora do MVP) |
+| 8 | 1 e 8 | `GET /api/me` | Dados do usuário logado | no MVP |
+| 9 | 1 e 8 | `PUT /api/me` | Cria ou atualiza nome e celular do usuário | no MVP |
+| 10 | 2 e 8 | `GET /api/emergency-contacts` | Lista os contatos de emergência (até 3) | no MVP |
+| 11 | 2 | `POST /api/emergency-contacts` | Cadastra um contato de emergência | no MVP |
+| 12 | 2 e 8 | `PUT /api/emergency-contacts/{id}` | Edita um contato | no MVP |
+| 13 | 2 e 8 | `DELETE /api/emergency-contacts/{id}` | Remove um contato | no MVP |
+| 14 | 5, 6 e 8 | `POST /api/telemetry/events` | Recebe eventos anônimos de uso (telemetria) | adiado (fora do MVP) |
 
-Fora da API C# no MVP, se a pergunta 5 for confirmada: pedir ajuda (tela 6) e configurações (tela 8). Os contatos de emergência **entram** na API a pedido do Luciano (a tela 2 os cadastra; as telas 6 e 8 os usam). O antigo `/api/settings` continua fora da lista.
+Fora da API C#: pedir ajuda (tela 6) e configurações (tela 8) ficam só no app, e o antigo `/api/settings` continua fora da lista. Os contatos de emergência **entram** na API a pedido do Luciano (a tela 2 os cadastra; as telas 6 e 8 os usam).
 
 ### 1. `GET /api/home` (tela 3)
 
@@ -39,7 +49,7 @@ Devolve o que o Início mostra.
 
 - Resposta `200`: `userName`, `protectionActive` (bool), `analysesToday` (int, "12"), `attentionRequests` (int, "2"), `latestAlert` (alerta mais recente em aberto, ou `null`).
 - Erros: `401`.
-- Obs.: "Aprenda em 1 minuto" é conteúdo fixo do app (pergunta 5) e não entra aqui.
+- Obs.: "Aprenda em 1 minuto" é conteúdo fixo do app e não entra aqui.
 
 ### 2. `POST /api/analyses/messages` (tela 4)
 
@@ -73,12 +83,12 @@ Devolve o que o Início mostra.
 | `type` | `Message` ou `Link` |  |
 | `riskScore` | int 0-100 | 92 / 88 |
 | `riskLevel` | `High` (outros a definir) | "ALTO RISCO" |
-| `scamType` | `FakeRelative`, `FakeDelivery` ou `Unknown` (lista a definir) | alerta "Alguém diz ser seu filho" (tela 3); link de entrega retida (tela 7). Ver pergunta 11 |
+| `scamType` | `FakeRelative`, `FakeDelivery` ou `Unknown` (lista a definir) | alerta "Alguém diz ser seu filho" (tela 3); link de entrega retida (tela 7). Item adiado (catálogo de golpes) |
 | `headline` | texto | "Não pague por enquanto." / "Não abra este link." |
 | `summary` | texto | "Há sinais de falsa identidade..." |
 | `channel` | texto | "WhatsApp" |
 | `sender` | texto ou null | "Número desconhecido" |
-| `messageText` | texto ou null | "Pai, sou eu. Troquei de número..." (**só vem preenchido se o texto for guardado**; se for descartado após a análise, a resposta de `POST` ainda o devolve, mas `GET` devolve `null`. Ver pergunta 5) |
+| `messageText` | texto ou null | "Pai, sou eu. Troquei de número..." (**só vem preenchido se o texto for guardado**; se for descartado após a análise, a resposta de `POST` ainda o devolve, mas `GET` devolve `null`. Item adiado) |
 | `url` | texto ou null | "https://bit.ly/entrega-demo" |
 | `signals` | lista de `{ title, detail }` | "Identidade não confirmada", "Pressão para agir", "Pedido inesperado"; "Destino oculto", "Urgência e cobrança inesperada" |
 | `createdAt` | data e hora (UTC) | "Hoje, 09:41" |
@@ -88,19 +98,19 @@ Devolve o que o Início mostra.
 - Parâmetro opcional: `status=open`.
 - Resposta `200`: lista de `{ id, analysisId, riskLevel, title, summary, createdAt }`. Exemplo da tela: "Alguém diz ser seu filho" com "Ver análise e receber orientação".
 - Erros: `401`.
-- Regra proposta: um alerta é criado **automaticamente** quando uma análise termina com `riskLevel = High`. O app não cria alertas (não há tela para isso). Ver pergunta 12.
+- Regra proposta: um alerta é criado **automaticamente** quando uma análise termina com `riskLevel = High`. O app não cria alertas (não há tela para isso). Item adiado.
 
 ### 7. `POST /api/analyses/{id}/verification` (telas 5 e 6)
 
-- Recebe: `answers`, lista de `{ questionKey, answer }`. Exemplos da tela 5: `knownNumber` (`Yes`/`No`) e `confirmedRequest` (`Yes`, `No` ou `NoContact`). As perguntas ficam fixas no app; a API só guarda as respostas e **não recalcula o risco** no MVP (pergunta 4).
+- Recebe: `answers`, lista de `{ questionKey, answer }`. Exemplos da tela 5: `knownNumber` (`Yes`/`No`) e `confirmedRequest` (`Yes`, `No` ou `NoContact`). As perguntas ficam fixas no app; a API só guarda as respostas e **não recalcula o risco**. O Luciano confirmou que as perguntas são fixas no app.
 - Resposta `204` sem corpo. `404` se a análise não existir ou for de outro usuário; `400` se faltar resposta.
 
 ### 8. `GET /api/me` (telas 1 e 8)
 
-Devolve os dados do usuário logado. O cadastro e o login ficam no Supabase Auth; aqui ficam só os dados de perfil que o app pede.
+Devolve os dados do usuário logado. A identidade (o token) vem do Supabase Auth; aqui ficam os dados de perfil que o app pede. O Luciano delegou as regras deste endpoint ("pode fazer da sua melhor forma... o frontend consome na regra criada").
 
 - Resposta `200`: `id` (o `sub` do JWT), `fullName`, `email`, `phone`, `createdAt`.
-- `email` vem do token do Supabase e **não é editável** por esta API.
+- `email` é informado pelo usuário no cadastro (tela 1) e guardado na nossa tabela, porque sem login o token não traz e-mail. Se um dia houver login, o e-mail passa a vir do token e a ser somente leitura.
 - `404` se o perfil ainda não foi criado. O app entende que precisa mostrar a etapa 1 do cadastro (tela 1) e chamar o `PUT`.
 - Erros: `401`.
 
@@ -108,10 +118,10 @@ Devolve os dados do usuário logado. O cadastro e o login ficam no Supabase Auth
 
 Cria o perfil na primeira vez e atualiza nas seguintes (mesma chamada, para o app não precisar saber se o perfil já existe).
 
-- Recebe: `fullName` (obrigatório, 2 a 100 caracteres), `phone` (obrigatório, celular brasileiro com DDD).
+- Recebe: `fullName` (obrigatório, 2 a 100 caracteres), `email` (obrigatório, formato de e-mail válido), `phone` (obrigatório, celular brasileiro com DDD).
 - Resposta `200`: o mesmo formato do `GET /api/me`.
-- Erros: `400` nome ou celular inválidos; `401`.
-- Origem na tela: "Como você se chama?" e "Seu celular" (tela 1); "Editar meus dados" (tela 8).
+- Erros: `400` nome, e-mail ou celular inválidos; `401`.
+- Origem na tela: "Como você se chama?", "Seu e-mail" e "Seu celular" (tela 1); "Editar meus dados" (tela 8).
 
 ### 10. `GET /api/emergency-contacts` (telas 2 e 8)
 
@@ -163,25 +173,37 @@ Não é um endpoint: é um serviço interno (`RiskAnalysisService`) chamado pelo
 
 - Cada tipo de análise usa só os sinais da coluna "Vale para" (mensagem ou link), para um mesmo trecho não ser contado duas vezes.
 - `riskScore` = soma dos pesos dos sinais encontrados, limitada a 100. Exemplos: os 3 sinais da mensagem (tela 4) somam 92; os 2 sinais do link (tela 7) somam 88.
-- `riskLevel` pelas faixas da pergunta 3 (`Low` 0-39, `Medium` 40-69, `High` 70-100).
+- `riskLevel` pelas faixas propostas (adiado: `Low` 0-39, `Medium` 40-69, `High` 70-100).
 - Sem nenhum sinal, o resultado é `Low`, mas o texto **não pode afirmar que é seguro**: a tela 7 diz que "um link não sinalizado também pode ser perigoso".
 - As regras ficam em código (uma lista de constantes), não em tabela, no MVP. Não há tela de administração, então não há endpoint para editar regras.
 
 **Análise de link.** A API **não acessa o endereço** enviado pelo usuário (nem segue redirecionamentos). Isso evita expor o servidor a ataques (SSRF) e abrir links perigosos. A análise é só sobre o texto da URL (domínio, encurtador) e da mensagem. Consequência: o destino real de um link encurtado não é descoberto.
 
-**Catálogo de golpes (`scamType`).** Vem das telas: "Alguém diz ser seu filho" (`FakeRelative`) e entrega retida com taxa (`FakeDelivery`). O catálogo é uma lista fixa em código. Não há endpoint de catálogo: a aba Aprender e a tela "Veja como confirmar uma identidade" não foram entregues (pergunta 11).
+**Catálogo de golpes (`scamType`).** Vem das telas: "Alguém diz ser seu filho" (`FakeRelative`) e entrega retida com taxa (`FakeDelivery`). O catálogo é uma lista fixa em código. Não há endpoint de catálogo: a aba Aprender e a tela "Veja como confirmar uma identidade" não foram entregues (item adiado).
 
-## Falta esclarecer
+## Respostas do Luciano (09/12/2026, `docs/RESPOSTAS-LUCIANO.md`)
 
-1. **Cadastro (tela 1):** a tela pede nome, e-mail e celular, mas **não pede senha**. Como o usuário entra: código por e-mail/SMS, link mágico ou outro? Isso define o fluxo no Supabase Auth. (Nome e celular ficam na nossa tabela `Usuários`, conforme o pedido do Luciano: endpoints 8 e 9.)
-2. **Quem calcula o risco:** **resolvido em 09/12/2026.** A API C# calcula tudo (seção "Motor de análise"); não haverá API Java.
-3. **Níveis de risco** (agora decididos por nós e pelo Luciano, não mais pela Java): além de "Alto risco", pode confirmar essa faixa? `Low` 0-39, `Medium` 40-69, `High` 70-100.
-4. **Verificação guiada (telas 5 e 6):** perguntas fixas no app, a API só recebe as respostas e não recalcula o risco no MVP. Confirma?
-5. **O resto fica assim no MVP, sem precisar de endpoint novo:** pedir ajuda só no app, sem registrar na API; configurações só no aparelho; aba Atividade é o histórico que já temos; "Aprenda em 1 minuto" é conteúdo fixo no app; e o texto do WhatsApp é descartado depois da análise, guardando só os sinais sem identificação pessoal.
-6. **Palavra-chave dos contatos de emergência:** o pedido menciona uma "palavra-chave", mas ela não aparece em nenhuma das 8 telas, então **não há campo nem endpoint para ela no contrato**. É uma palavra combinada com a família para confirmar identidade (uma por usuário ou uma por contato)? Em qual tela ela é cadastrada e usada? Se for confirmada, a proposta é um campo opcional `keyword` no contato, tratado como segredo (fora dos logs; devolvido só no endpoint do contato, nunca na listagem).
-7. **Regras dos contatos:** o contato principal pode ser trocado pelo usuário (hoje é sempre o da posição 1)? O mesmo telefone pode se repetir em dois contatos, ou ser o do próprio usuário? Não há tela para essas situações, então a proposta é: não há troca de principal e telefone repetido é rejeitado com `400`.
-8. **Pesos e frases das regras:** os pesos e as frases de detecção da seção "Motor de análise" foram escolhidos para reproduzir os exemplos das telas. Alguém do time (Luciano ou quem conhece golpes) pode revisar a lista de sinais e o que cada um detecta?
-9. **Eventos de telemetria:** além de iniciar/cancelar a ligação (tela 6) e concluir a verificação (tela 5), quais outros eventos devem ser medidos? Se não houver mais nenhum, a lista fica com esses três.
-10. **Consentimento da telemetria:** a tela 8 tem "Gerenciar dados e consentimentos". O app só envia eventos se o usuário permitir? A API aceita eventos sem checar isso (a decisão é do app); confirma?
-11. **Catálogo de golpes e aba Aprender:** o conteúdo educativo ("Aprenda em 1 minuto", "Veja como confirmar uma identidade") vem da API ou é fixo no app? Se vier da API, precisamos da tela para definir o endpoint (por exemplo, `GET /api/scams`).
-12. **Alertas automáticos:** confirma que um alerta nasce sozinho de toda análise `High`, e que o alerta sai da tela Início quando o usuário abre a análise ou conclui a verificação? Não há tela que mostre como um alerta é encerrado.
+| Assunto | O que ele respondeu | Como ficou aqui |
+| --- | --- | --- |
+| Cadastro e login | Sem login e senha no MVP; só cadastro do usuário, contatos e palavra-chave | Escopo do MVP (seção acima) |
+| Verificação guiada | Perguntas fixas, mockadas no app | Endpoint 7 continua descrito, mas adiado |
+| O que fica fora da API | "Teremos apenas os itens da resposta 1. Cadastro" | Endpoints 1 a 7 e 14 adiados (ver pergunta 1 abaixo) |
+| Palavra-chave | Existe no app; ver o código da v2 no GitHub | Pendente (pergunta 2) |
+| Regras dos contatos | "Item 5 eu alinho todos os dados são primários" | Resposta ambígua (pergunta 4) |
+| Dados do usuário | "Pode fazer da sua melhor forma... o frontend consome na regra criada" | Endpoints 8 e 9 valem como descritos, com o e-mail ajustado |
+| Risco e faixas | Sem resposta | Adiado junto com a análise; a API C# calcula (decisão nossa) |
+
+## Em aberto
+
+1. **Confirmar o escopo do MVP.** Lemos "teremos apenas os itens da resposta 1. Cadastro" como: só usuário, contatos e palavra-chave. As análises, alertas, início e telemetria ficariam para depois. O arquivo de respostas registra para o item 3 as decisões da nossa proposta (pedir ajuda só no app, configurações no aparelho, texto da mensagem descartado etc.), mas a frase dele só confirma "apenas o cadastro". Está certo ler assim?
+2. **Palavra-chave.** O Luciano diz que ela existe no app da v2. Precisamos do código (link do GitHub ou pasta local) para saber: é uma por usuário ou por contato? Onde é cadastrada e para que é usada? Quando soubermos, ela entra como campo, tratada como segredo (fora dos logs).
+3. **Como o app obtém o token sem login?** O contrato foi feito com JWT em todos os endpoints. Sem login com senha, a proposta é o **login anônimo do Supabase Auth**: o app cria uma sessão sem senha e a API valida o token. Limite: se o usuário reinstalar o app, perde a conta. Alternativa: a própria API emitir o token no cadastro (era a ideia original). Precisa de decisão antes de implementar a autenticação.
+4. **Contato principal.** A resposta do Luciano ("todos os dados são primários") pode significar que todos os contatos têm o mesmo peso, o que contradiz a regra proposta (o da posição 1 é o principal, como nas telas 2 e 6: "Contato principal"). Qual vale? Enquanto isso, a regra proposta segue: até 3 contatos, o da posição 1 é o principal, o seguinte assume se ele for removido, telefone repetido é rejeitado com `400`.
+5. **Telefone e e-mail do usuário:** a tela 1 pede os dois. Ambos são obrigatórios? O e-mail precisa ser único entre usuários?
+
+**Adiado até as análises entrarem no escopo** (sem pergunta ao Luciano por enquanto):
+- Faixas de risco (`Low` 0-39, `Medium` 40-69, `High` 70-100) e pesos e frases das regras.
+- Eventos e consentimento da telemetria.
+- Catálogo de golpes e aba Aprender.
+- Alertas automáticos para toda análise `High`.
+- O texto da mensagem ser descartado depois da análise (o histórico não mostraria a mensagem original).

@@ -22,10 +22,10 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 | 0 | Preparação do projeto | feito |
 | 1 | Banco (Postgres no Docker) e EF Core | feito e testado pelo Marco (container e migration funcionando) |
 | 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | rascunho pronto em `docs/CONTRATO-API.md`; 10 dúvidas para o Luciano |
-| 3 | Validação do JWT do Supabase e rota protegida | |
-| 4 | Primeiro CRUD (entidade definida pelo contrato) | |
-| 5 | Swagger com Bearer (dev) | |
-| 6 | Demais endpoints do contrato, um por vez | |
+| 3 | Autenticação (token sem login com senha; depende da pergunta 3 do contrato) | |
+| 4 | Dados do usuário: `GET` e `PUT /api/me` | |
+| 5 | Contatos de emergência (CRUD) e palavra-chave | |
+| 6 | Swagger com Bearer (dev) | |
 | 7 | ProblemDetails e CORS | |
 | 8 | `/health` e Dockerfile | |
 | 9 | Guia AWS (Secrets Manager, App Runner, API Gateway, IAM) | |
@@ -88,3 +88,5 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 **Atualização do Passo 2 (pedido do Luciano):** incluídos no contrato os dados do usuário (`GET` e `PUT /api/me`) e os contatos de emergência (`GET`, `POST`, `PUT` e `DELETE /api/emergency-contacts`), com limite de 3 contatos e o primeiro como principal. A "palavra-chave" citada no pedido não aparece nas telas e ficou como pergunta (6) em "Falta esclarecer".
 
 **Atualização do Passo 2 (API completa em C#):** a API Java não será entregue, então o contrato passou a incluir a parte que seria dela (SCRUM-16: regras, golpes e telemetria). Como o Jira só tem uma frase sobre isso, o conteúdo foi derivado das telas: motor de análise interno com 5 regras de risco, campo `scamType` e `POST /api/telemetry/events` (anônimo). O risco passa a ser calculado pela própria API C# (pergunta 2 resolvida).
+
+**Atualização do Passo 2 (respostas do Luciano):** o MVP ficou reduzido ao cadastro (tela 1), contatos de emergência (tela 2) e palavra-chave, sem login com senha. Os endpoints de análise, alertas, início, verificação e telemetria foram **adiados** e continuam descritos no contrato. Pendentes: como obter o token sem login, a palavra-chave (código da v2) e a regra do contato principal. O plano acima foi reordenado de acordo.
