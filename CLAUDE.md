@@ -37,7 +37,7 @@ não existe.
 ## Arquitetura decidida para o MVP
 
 - Fluxo: App Flutter (iOS/Android) → AWS API Gateway → AWS Lambda / App Runner (API C#) → Supabase PostgreSQL.
-- Banco de dados: **PostgreSQL no Supabase**. Tabelas: Usuários, URLs, Análise de Links, Alertas.
+- Banco de dados: **PostgreSQL no Supabase**. Tabelas: Usuários, Contatos de emergência, URLs, Análise de Links, Alertas.
 - Auth: Supabase Auth para gestão de usuários e sessões. Storage: Supabase Storage para anexos, imagens e arquivos, se precisar.
 - Credenciais e conexão com o banco via AWS Secrets Manager. Não commitar connection string, senha ou chave no código.
 - A API persiste análises, links e alertas no PostgreSQL. Histórico e consulta de análises antigas fazem parte do escopo.
