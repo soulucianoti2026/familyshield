@@ -20,7 +20,7 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 | # | Passo | Status |
 |---|---|---|
 | 0 | Preparação do projeto | feito |
-| 1 | Banco (Postgres no Docker) e EF Core | |
+| 1 | Banco (Postgres no Docker) e EF Core | código pronto; falta testar com o Docker ligado |
 | 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | bloqueado: sem acesso ao Figma |
 | 3 | Validação do JWT do Supabase e rota protegida | |
 | 4 | Primeiro CRUD (entidade definida pelo contrato) | |
@@ -45,3 +45,26 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 
 **Como testar**
 - `dotnet build` na raiz deve terminar sem erros.
+
+---
+
+## Passo 1: Banco (Postgres no Docker) e EF Core
+
+**O que foi feito**
+- `docker-compose.yml` na raiz: Postgres 17 para desenvolvimento, na porta **5433** do computador (a 5432 já estava ocupada por outro Postgres) e com volume nomeado, para os dados sobreviverem a `docker compose down`.
+- Senha do banco no arquivo `.env` (ignorado pelo git). O `.env.example` mostra o formato, sem a senha real.
+- Pacotes `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4 e `Microsoft.EntityFrameworkCore.Design` 10.0.16. Versões fixas na linha 10.x, porque o NuGet oferece por padrão a 11.x, que só serve para .NET 11.
+- `Data/AppDbContext.cs`: DbContext ainda sem entidades (elas virão do contrato da API).
+- `Program.cs` registra o `AppDbContext` lendo a connection string `DefaultConnection` da configuração. Se ela não existir, a API falha ao iniciar com uma mensagem clara.
+- A connection string está em **user-secrets** (guardados fora da pasta do projeto, no perfil do usuário). Em produção será uma variável de ambiente alimentada pelo AWS Secrets Manager; o código não muda.
+- Primeira migration `InitialCreate` (vazia, sem tabelas) em `Data/Migrations/`. Serve para validar o caminho código -> banco; as tabelas entram nos próximos passos.
+
+**Por quê**
+- Postgres em Docker deixa o ambiente igual ao de produção (Supabase também é Postgres) sem instalar nada na máquina.
+- Segredos fora do código evitam vazar senha no git.
+
+**Como testar**
+1. Abra o Docker Desktop.
+2. Na raiz: `docker compose up -d` e depois `docker compose ps` (o serviço `db` deve estar `running`).
+3. Aplicar a migration: `dotnet ef database update --project FamilyShield`.
+4. Conferir: `docker exec familyshield-db psql -U familyshield -d familyshield -c "\dt"` deve listar a tabela `__EFMigrationsHistory`.
