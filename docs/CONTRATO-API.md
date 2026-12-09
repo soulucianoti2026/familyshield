@@ -23,9 +23,14 @@ Escopo da API C# (SCRUM-15): análise de links, domínios e alertas.
 | 5 | Aba Atividade (sem tela própria) | `GET /api/analyses` | Histórico de análises, mais recentes primeiro, paginado | proposto (depende da pergunta 5) |
 | 6 | 3 Início | `GET /api/alerts` | Alertas de alto risco do usuário | proposto |
 | 7 | 5 e 6 Verificação guiada | `POST /api/analyses/{id}/verification` | Registra as respostas do questionário | proposto (depende da pergunta 4) |
-| 8 | 1 e 8 | `GET /api/me` e `PUT /api/me` | Perfil do usuário (nome, e-mail, celular) | bloqueado (pergunta 1) |
+| 8 | 1 e 8 | `GET /api/me` | Dados do usuário logado | proposto (pedido do Luciano) |
+| 9 | 1 e 8 | `PUT /api/me` | Cria ou atualiza nome e celular do usuário | proposto (pedido do Luciano) |
+| 10 | 2 e 8 | `GET /api/emergency-contacts` | Lista os contatos de emergência (até 3) | proposto (pedido do Luciano) |
+| 11 | 2 | `POST /api/emergency-contacts` | Cadastra um contato de emergência | proposto (pedido do Luciano) |
+| 12 | 2 e 8 | `PUT /api/emergency-contacts/{id}` | Edita um contato | proposto (pedido do Luciano) |
+| 13 | 2 e 8 | `DELETE /api/emergency-contacts/{id}` | Remove um contato | proposto (pedido do Luciano) |
 
-Fora da API C# no MVP, se a pergunta 5 for confirmada: contatos de confiança (tela 2), pedir ajuda (tela 6) e configurações (tela 8). Por isso o antigo `/api/settings` saiu da lista.
+Fora da API C# no MVP, se a pergunta 5 for confirmada: pedir ajuda (tela 6) e configurações (tela 8). Os contatos de emergência **entram** na API a pedido do Luciano (a tela 2 os cadastra; as telas 6 e 8 os usam). O antigo `/api/settings` continua fora da lista.
 
 ### 1. `GET /api/home` (tela 3)
 
@@ -87,14 +92,55 @@ Devolve o que o Início mostra.
 - Recebe: `answers`, lista de `{ questionKey, answer }`. Exemplos da tela 5: `knownNumber` (`Yes`/`No`) e `confirmedRequest` (`Yes`, `No` ou `NoContact`). As perguntas ficam fixas no app; a API só guarda as respostas e **não recalcula o risco** no MVP (pergunta 4).
 - Resposta `204` sem corpo. `404` se a análise não existir ou for de outro usuário; `400` se faltar resposta.
 
-### 8. `GET /api/me` e `PUT /api/me`
+### 8. `GET /api/me` (telas 1 e 8)
 
-- Bloqueado até a pergunta 1 ser respondida (onde ficam nome e celular).
+Devolve os dados do usuário logado. O cadastro e o login ficam no Supabase Auth; aqui ficam só os dados de perfil que o app pede.
+
+- Resposta `200`: `id` (o `sub` do JWT), `fullName`, `email`, `phone`, `createdAt`.
+- `email` vem do token do Supabase e **não é editável** por esta API.
+- `404` se o perfil ainda não foi criado. O app entende que precisa mostrar a etapa 1 do cadastro (tela 1) e chamar o `PUT`.
+- Erros: `401`.
+
+### 9. `PUT /api/me` (telas 1 e 8)
+
+Cria o perfil na primeira vez e atualiza nas seguintes (mesma chamada, para o app não precisar saber se o perfil já existe).
+
+- Recebe: `fullName` (obrigatório, 2 a 100 caracteres), `phone` (obrigatório, celular brasileiro com DDD).
+- Resposta `200`: o mesmo formato do `GET /api/me`.
+- Erros: `400` nome ou celular inválidos; `401`.
+- Origem na tela: "Como você se chama?" e "Seu celular" (tela 1); "Editar meus dados" (tela 8).
+
+### 10. `GET /api/emergency-contacts` (telas 2 e 8)
+
+- Resposta `200`: lista com no máximo 3 itens, ordenada por `position`. Cada item: `id`, `name`, `relationship`, `phone`, `position` (1 a 3), `isPrimary` (true no contato 1).
+- Uso: tela 8 ("1 de 3 contatos cadastrados"), tela 6 (nome e telefone do contato principal, "Vou chamar Ana").
+- Erros: `401`.
+
+### 11. `POST /api/emergency-contacts` (tela 2)
+
+- Recebe: `name` (obrigatório, 2 a 100 caracteres), `relationship` (obrigatório, até 50 caracteres, ex.: "Filha"), `phone` (obrigatório, celular brasileiro com DDD).
+- Resposta `201`: o contato criado. A `position` é a primeira vaga livre; o contato na posição 1 é o principal.
+- Erros: `400` campo inválido; `409` o usuário já tem 3 contatos; `401`.
+- Obs.: a tela 2 salva até 3 contatos de uma vez ("Salvar e proteger meu celular"). O app faz 1 a 3 chamadas a este endpoint. Só o contato 1 é obrigatório.
+
+### 12. `PUT /api/emergency-contacts/{id}` (telas 2 e 8)
+
+- Recebe: `name`, `relationship`, `phone` (mesmas regras do `POST`).
+- Resposta `200`: o contato atualizado. `404` se não existir ou for de outro usuário.
+
+### 13. `DELETE /api/emergency-contacts/{id}`
+
+- Resposta `204`. `404` se não existir ou for de outro usuário.
+- Regra proposta: se o contato principal for removido, o contato seguinte passa a ser o principal (a posição 1 nunca fica vazia enquanto houver contato).
+
+> Contatos de emergência não são análise de link, domínio ou alerta, e a tabela correspondente não está prevista no `CLAUDE.md`. Entram por pedido do Luciano (tech lead); o `CLAUDE.md` deve ser atualizado para listar `Usuários` e `Contatos de emergência` entre as tabelas.
 
 ## Falta esclarecer
 
-1. **Cadastro (tela 1):** a tela pede nome, e-mail e celular, mas **não pede senha**. Como o usuário entra: código por e-mail/SMS, link mágico ou outro? Isso define o fluxo no Supabase Auth. E nome e celular ficam no Supabase ou na nossa tabela `Usuários`?
+1. **Cadastro (tela 1):** a tela pede nome, e-mail e celular, mas **não pede senha**. Como o usuário entra: código por e-mail/SMS, link mágico ou outro? Isso define o fluxo no Supabase Auth. (Nome e celular ficam na nossa tabela `Usuários`, conforme o pedido do Luciano: endpoints 8 e 9.)
 2. **Quem calcula o risco:** o `riskScore`, o `riskLevel` e os `signals` vêm da API Java (regras e golpes) e a C# só persiste, ou a C# calcula? Se for a Java, qual é o contrato entre as duas?
 3. **Níveis de risco:** além de "Alto risco", pode confirmar essa faixa? `Low` 0-39, `Medium` 40-69, `High` 70-100.
 4. **Verificação guiada (telas 5 e 6):** perguntas fixas no app, a API só recebe as respostas e não recalcula o risco no MVP. Confirma?
-5. **O resto fica assim no MVP, sem precisar de endpoint novo:** contatos de confiança fora da API C#; pedir ajuda só no app, sem registrar na API; configurações só no aparelho; aba Atividade é o histórico que já temos; "Aprenda em 1 minuto" é conteúdo fixo no app; e o texto do WhatsApp é descartado depois da análise, guardando só os sinais sem identificação pessoal.
+5. **O resto fica assim no MVP, sem precisar de endpoint novo:** pedir ajuda só no app, sem registrar na API; configurações só no aparelho; aba Atividade é o histórico que já temos; "Aprenda em 1 minuto" é conteúdo fixo no app; e o texto do WhatsApp é descartado depois da análise, guardando só os sinais sem identificação pessoal.
+6. **Palavra-chave dos contatos de emergência:** o pedido menciona uma "palavra-chave", mas ela não aparece em nenhuma das 8 telas, então **não há campo nem endpoint para ela no contrato**. É uma palavra combinada com a família para confirmar identidade (uma por usuário ou uma por contato)? Em qual tela ela é cadastrada e usada? Se for confirmada, a proposta é um campo opcional `keyword` no contato, tratado como segredo (fora dos logs; devolvido só no endpoint do contato, nunca na listagem).
+7. **Regras dos contatos:** o contato principal pode ser trocado pelo usuário (hoje é sempre o da posição 1)? O mesmo telefone pode se repetir em dois contatos, ou ser o do próprio usuário? Não há tela para essas situações, então a proposta é: não há troca de principal e telefone repetido é rejeitado com `400`.

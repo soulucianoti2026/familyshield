@@ -84,3 +84,5 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 
 **Como conferir**
 - Ler `docs/CONTRATO-API.md` com as telas ao lado e verificar se cada campo e endpoint aparece em alguma tela.
+
+**Atualização do Passo 2 (pedido do Luciano):** incluídos no contrato os dados do usuário (`GET` e `PUT /api/me`) e os contatos de emergência (`GET`, `POST`, `PUT` e `DELETE /api/emergency-contacts`), com limite de 3 contatos e o primeiro como principal. A "palavra-chave" citada no pedido não aparece nas telas e ficou como pergunta (6) em "Falta esclarecer".
