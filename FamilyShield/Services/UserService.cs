@@ -1,6 +1,7 @@
 using FamilyShield.Data;
 using FamilyShield.Dtos;
 using FamilyShield.Models;
+using FamilyShield.Support;
 using Microsoft.EntityFrameworkCore;
 
 namespace FamilyShield.Services;
@@ -25,8 +26,7 @@ public class UserService(AppDbContext db) : IUserService
         }
 
         user.FullName = request.FullName.Trim();
-        user.Phone = OnlyDigits(request.Phone);
-        // E-mail em branco vira "sem e-mail".
+        user.Phone = PhoneNumber.Normalize(request.Phone);
         user.Email = string.IsNullOrWhiteSpace(request.Email) ? null : request.Email.Trim();
         user.Keyword = request.Keyword.Trim();
         user.UpdatedAt = now;
@@ -34,8 +34,6 @@ public class UserService(AppDbContext db) : IUserService
         await db.SaveChangesAsync();
         return ToResponse(user);
     }
-
-    private static string OnlyDigits(string value) => new(value.Where(char.IsDigit).ToArray());
 
     private static UserResponse ToResponse(User user) =>
         new(user.Id, user.FullName, user.Phone, user.Email, user.Keyword, user.CreatedAt);

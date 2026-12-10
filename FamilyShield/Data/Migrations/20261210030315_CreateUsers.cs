@@ -28,10 +28,7 @@ namespace FamilyShield.Data.Migrations
                     table.PrimaryKey("PK_Users", x => x.Id);
                 });
 
-            // Escrito à mão: o Supabase expõe as tabelas do schema "public" por uma API REST aberta
-            // à chave pública (anon). Com o RLS ligado e nenhuma policy, essa API não enxerga nada.
-            // A nossa API continua acessando normalmente, pois conecta com o usuário dono da tabela.
-            // Toda migration que criar tabela deve repetir esta linha.
+            // RLS ligado, sem policies: a API REST pública (anon) do Supabase não enxerga a tabela.
             migrationBuilder.Sql("ALTER TABLE \"Users\" ENABLE ROW LEVEL SECURITY;");
         }
 
