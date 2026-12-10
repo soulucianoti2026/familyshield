@@ -2,6 +2,12 @@
  <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/06366522-47b5-48db-bf71-f30f8e28e757" />
 
 
+https://github.com/user-attachments/assets/4d6fe03b-aa5a-4b74-a193-7c9e0b3321f2
+
+
+
+
+
   
   # 🛡️ Family Shield
   **Proteção comportamental e prevenção contra golpes digitais para quem mais precisa.**
