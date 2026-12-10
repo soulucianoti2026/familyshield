@@ -1,0 +1,19 @@
+{
+    "name": "Family Shield",
+    "short_name": "Family Shield",
+    "start_url": ".",
+    "display": "standalone",
+    "background_color": "#091321",
+    "theme_color": "#091321",
+    "description": "Segurança digital para famílias.",
+    "orientation": "portrait-primary",
+    "prefer_related_applications": false,
+    "icons": [
+        {
+            "src": "assets/modelos/logo.png",
+            "sizes": "1536x1024",
+            "type": "image/png",
+            "purpose": "any"
+        }
+    ]
+}

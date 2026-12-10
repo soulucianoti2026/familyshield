@@ -28,3 +28,8 @@ __pycache__/
 **/key.properties
 *.jks
 *.keystore
+
+# macOS archive metadata
+__MACOSX/
+._*
+.DS_Store
