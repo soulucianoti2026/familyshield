@@ -85,37 +85,7 @@ A interface do **Family Shield** foi pensada com foco em acessibilidade: tipogra
 
 A solução foi estruturada em uma arquitetura moderna, escalável, orientada a eventos (*serverless*) e com alto padrão de segurança na gestão de credenciais e dados.
 
-```mermaid
-flowchart LR
-    subgraph Frontend [📱 Mobile App - Flutter]
-        UI[Interface Acessível]
-        Local[Armazenamento Local]
-        HTTP[API Client HTTP]
-    end
-
-    subgraph AWS [☁️ Infraestrutura & DevOps - AWS]
-        APIGW[Amazon API Gateway]
-        Router[AWS App Router]
-        Lambda[AWS Lambda]
-        Secrets[AWS Secrets Manager]
-    end
-
-    subgraph BaaS [🗄️ Dados & Autenticação - Supabase]
-        Auth[Supabase Auth]
-        DB[(PostgreSQL)]
-        Storage[Supabase Storage]
-    end
-
-    UI <--> Local
-    UI <--> HTTP
-    HTTP <-->|HTTPS / JSON| APIGW
-    APIGW --> Router
-    Router --> Lambda
-    Lambda <--> Secrets
-    Lambda <--> DB
-    HTTP <--> Auth
-    HTTP <--> Storage
-```
+![Arquitetura Family Shield: Mobile App Flutter, infraestrutura AWS com CloudWatch e APIs Java e C#](docs/assets/architecture.svg)
 
 ### Detalhamento das Camadas:
 
@@ -127,14 +97,14 @@ flowchart LR
 
 #### 2. Infraestrutura, Backend e DevOps (AWS)
 * **Amazon API Gateway:** Porta de entrada única e segura para as requisições do aplicativo, gerenciando roteamento, throttling (limitação de taxa) e validação de payloads.
-* **AWS App Router:** Orquestração inteligente de rotas e direcionamento de fluxos entre os microsserviços de análise heurística/IA e módulos educativos.
+* **Amazon CloudWatch:** Monitoramento de logs, métricas e alarmes dos serviços AWS.
 * **AWS Lambda:** Execução *serverless* do motor de análise de risco e processamento de regras comportamentais, garantindo custo otimizado e escalabilidade automática.
 * **AWS Secrets Manager:** Gestão centralizada, rotação e proteção criptografada de chaves de API, credenciais de banco de dados e tokens de integração.
 
-#### 3. Banco de Dados e Serviços (Supabase)
-* **PostgreSQL:** Banco de dados relacional robusto para armazenar padrões de golpes catalogados, regras de sinais de alerta, métricas anônimas de uso e trilhas educativas.
-* **Supabase Auth:** Gerenciamento simplificado e seguro de autenticação e sessões de usuários.
-* **Supabase Storage:** Armazenamento de ativos estáticos, áudios explicativos para usuários com dificuldade de leitura e materiais visuais da central educativa.
+#### 3. APIs Java e C#
+* **API Java:** Serviço de backend implementado em Java.
+* **API C#:** Serviço de backend implementado em C#.
+* **Integração:** APIs conectadas à camada AWS, com comunicação HTTP/JSON e credenciais mantidas fora do aplicativo mobile.
 
 ---
 
