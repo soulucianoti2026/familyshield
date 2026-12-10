@@ -1,0 +1,83 @@
+name: DevOps AWS - Family Shield
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "backend/**"
+      - ".github/workflows/devops-aws.yml"
+  push:
+    branches: [main]
+    paths:
+      - "infra/**"
+      - "backend/**"
+      - ".github/workflows/devops-aws.yml"
+  workflow_dispatch:
+
+# Evita que dois deploys rodem ao mesmo tempo ou cancelem um apply no meio
+concurrency:
+  group: familyshield-infra-dev
+  cancel-in-progress: false
+
+jobs:
+  test-python:
+    name: 1. Testes da Lambda (Python)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Executar testes unitários
+        run: python3 -m unittest discover -s backend/lambda -v
+
+  terraform:
+    name: 2. Terraform Plan / Apply (AWS)
+    needs: test-python
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configurar credenciais AWS
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: us-east-1
+
+      - name: Instalar Terraform
+        uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "~> 1.10"
+          terraform_wrapper: false
+
+      - name: Terraform Format Check
+        run: terraform fmt -check
+
+      - name: Terraform Init
+        run: terraform init
+
+      - name: Terraform Validate
+        run: terraform validate
+
+      - name: Terraform Plan
+        run: terraform plan -no-color
+
+      - name: Terraform Apply (somente na main ou disparo manual)
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: terraform apply -auto-approve -no-color
+
+      - name: Smoke Test na API em produção (HTTPS)
+        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        run: |
+          HEALTH_URL="$(terraform output -raw api_health_url)"
+          echo "Testando $HEALTH_URL ..."
+          curl -fsS "$HEALTH_URL"
+          echo ""
