@@ -5,13 +5,11 @@ on:
     branches: [main]
     paths:
       - "infra/**"
-      - "backend/**"
       - ".github/workflows/devops-aws.yml"
   push:
     branches: [main, feat/devops-aws-marcelo]
     paths:
       - "infra/**"
-      - "backend/**"
       - ".github/workflows/devops-aws.yml"
   workflow_dispatch:
 
@@ -32,7 +30,7 @@ jobs:
           python-version: "3.12"
 
       - name: Executar testes unitários
-        run: python3 -m unittest discover -s backend/lambda -v
+        run: python3 -m unittest discover -s infra/backend/lambda -v
 
   terraform:
     name: 2. Terraform Plan / Apply (AWS)
