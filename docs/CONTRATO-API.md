@@ -9,9 +9,9 @@ Escopo da API C# (SCRUM-15) **e da parte que seria da API Java (SCRUM-16)**: an�
 Decisões de 09/12/2026 (respostas do Luciano em `docs/RESPOSTAS-LUCIANO.md` e esclarecimentos do Marco):
 
 - **Sem login e senha.** O app usa o **login anônimo do Supabase Auth**: cria uma sessão sem senha, e a API valida o token. Não há cadastro completo: o usuário só informa o que a tela 1 pede.
-- **As análises estão no MVP.** Análise de mensagem e de link, histórico, alertas e a tela Início, com o motor de análise feito na própria API C# (sem API Java).
-- **Dados do usuário e contatos de emergência** também (pedido do Luciano), mais a **palavra-chave, por usuário**.
-- **A confirmar:** verificação guiada (endpoint 7) e telemetria (endpoint 14). Ver "Em aberto".
+- **As análises estão no MVP.** Análise de mensagem e de link, histórico, alertas e a tela Início, com o motor de análise feito na própria API C# (sem API Java). **As mensagens ficam só no aparelho**: a API analisa o texto e não o guarda.
+- **Dados do usuário e contatos de emergência** também (pedido do Luciano), mais a **palavra-chave, obrigatória e por usuário**.
+- **Adiados para depois do restante:** verificação guiada (endpoint 7) e telemetria (endpoint 14).
 ## Convenções
 
 - Rotas em inglês, prefixo `/api`. JSON em `camelCase`. IDs são `Guid`.
@@ -30,14 +30,14 @@ Decisões de 09/12/2026 (respostas do Luciano em `docs/RESPOSTAS-LUCIANO.md` e e
 | 4 | 4 e 7 | `GET /api/analyses/{id}` | Reabre uma análise já feita | no MVP |
 | 5 | Aba Atividade (sem tela própria) | `GET /api/analyses` | Histórico de análises, mais recentes primeiro, paginado | no MVP |
 | 6 | 3 Início | `GET /api/alerts` | Alertas de alto risco do usuário | no MVP |
-| 7 | 5 e 6 Verificação guiada | `POST /api/analyses/{id}/verification` | Registra as respostas do questionário | a confirmar (ver Em aberto) |
+| 7 | 5 e 6 Verificação guiada | `POST /api/analyses/{id}/verification` | Registra as respostas do questionário | adiado |
 | 8 | 1 e 8 | `GET /api/me` | Dados do usuário logado | no MVP |
-| 9 | 1 e 8 | `PUT /api/me` | Cria ou atualiza os dados do usuário (nome, celular, e-mail, palavra-chave) | no MVP |
+| 9 | 1 e 8 | `PUT /api/me` | Cria ou atualiza os dados do usuário (nome, celular, palavra-chave e e-mail opcional) | no MVP |
 | 10 | 2 e 8 | `GET /api/emergency-contacts` | Lista os contatos de emergência (até 3) | no MVP |
 | 11 | 2 | `POST /api/emergency-contacts` | Cadastra um contato de emergência | no MVP |
 | 12 | 2 e 8 | `PUT /api/emergency-contacts/{id}` | Edita um contato | no MVP |
 | 13 | 2 e 8 | `DELETE /api/emergency-contacts/{id}` | Remove um contato | no MVP |
-| 14 | 5, 6 e 8 | `POST /api/telemetry/events` | Recebe eventos anônimos de uso (telemetria) | a confirmar (ver Em aberto) |
+| 14 | 5, 6 e 8 | `POST /api/telemetry/events` | Recebe eventos anônimos de uso (telemetria) | adiado |
 
 Fora da API C#: pedir ajuda (tela 6) e configurações (tela 8) ficam só no app, e o antigo `/api/settings` continua fora da lista. Os contatos de emergência **entram** na API a pedido do Luciano (a tela 2 os cadastra; as telas 6 e 8 os usam).
 
@@ -51,14 +51,14 @@ Devolve o que o Início mostra.
 
 ### 2. `POST /api/analyses/messages` (tela 4)
 
-- Recebe: `text` (obrigatório, texto da mensagem), `channel` (opcional, ex.: `WhatsApp`), `sender` (opcional, ex.: número desconhecido).
+- Recebe: `text` (obrigatório, texto da mensagem), `channel` (opcional, ex.: `WhatsApp`), `sender` (opcional, ex.: número desconhecido). O texto e o remetente são usados só na análise e **não são guardados**.
 - Resposta `201`: análise completa (formato abaixo).
 - Erros: `400` texto vazio ou grande demais; `401`.
 - Origem na tela: o card "Recebeu algo estranho? Cole ou descreva a mensagem" e a lista "O que chamou atenção".
 
 ### 3. `POST /api/analyses/links` (tela 7)
 
-- Recebe: `url` (obrigatório), `messageText` (opcional, mensagem em que o link veio), `channel` (opcional).
+- Recebe: `url` (obrigatório), `messageText` (opcional, mensagem em que o link veio), `channel` (opcional). O endereço e a mensagem são usados só na análise; a API guarda apenas o domínio.
 - Resposta `201`: análise completa.
 - Erros: `400` URL inválida; `401`.
 
@@ -75,22 +75,23 @@ Devolve o que o Início mostra.
 
 **Formato da análise (resposta dos itens 2, 3 e 4)**
 
-| Campo | Tipo | Exemplo da tela |
-| --- | --- | --- |
-| `id` | Guid |  |
-| `type` | `Message` ou `Link` |  |
-| `riskScore` | int 0-100 | 92 / 88 |
-| `riskLevel` | `High` (outros a definir) | "ALTO RISCO" |
-| `scamType` | `FakeRelative`, `FakeDelivery` ou `Unknown` (lista a definir) | alerta "Alguém diz ser seu filho" (tela 3); link de entrega retida (tela 7). Ver "Em aberto" (catálogo de golpes) |
-| `headline` | texto | "Não pague por enquanto." / "Não abra este link." |
-| `summary` | texto | "Há sinais de falsa identidade..." |
-| `channel` | texto | "WhatsApp" |
-| `sender` | texto ou null | "Número desconhecido" |
-| `messageText` | texto ou null | "Pai, sou eu. Troquei de número..." (**só vem preenchido se o texto for guardado**; se for descartado após a análise, a resposta de `POST` ainda o devolve, mas `GET` devolve `null`. Ver "Em aberto") |
-| `url` | texto ou null | "https://bit.ly/entrega-demo" |
-| `signals` | lista de `{ title, detail }` | "Identidade não confirmada", "Pressão para agir", "Pedido inesperado"; "Destino oculto", "Urgência e cobrança inesperada" |
-| `createdAt` | data e hora (UTC) | "Hoje, 09:41" |
+**A API não guarda o texto da mensagem, o remetente nem o endereço completo do link**: eles ficam só no aparelho, e o app os mostra (como na tela 4) juntando com o `id` da análise. A API analisa o que recebe, devolve o resultado e guarda apenas o que está marcado abaixo.
 
+| Campo | Tipo | Exemplo da tela | Guardado na API? |
+| --- | --- | --- | --- |
+| `id` | Guid |  | sim |
+| `type` | `Message` ou `Link` |  | sim |
+| `riskScore` | int 0-100 | 92 / 88 | sim |
+| `riskLevel` | `High` (outros a definir) | "ALTO RISCO" | sim |
+| `scamType` | `FakeRelative`, `FakeDelivery` ou `Unknown` (lista a definir) | alerta "Alguém diz ser seu filho" (tela 3); link de entrega retida (tela 7) | sim |
+| `headline` | texto | "Não pague por enquanto." / "Não abra este link." | sim |
+| `summary` | texto | "Há sinais de falsa identidade..." | sim |
+| `channel` | texto ou null | "WhatsApp" | sim |
+| `domain` | texto ou null (só em análise de link) | "bit.ly" | sim (só o domínio, não o endereço completo) |
+| `signals` | lista de `{ key, title, detail }` | "Identidade não confirmada" com o trecho "Sou eu. Troquei de número." | só `key` e `title`; o `detail` (trecho do texto) só vem na resposta do `POST` |
+| `createdAt` | data e hora (UTC) | "Hoje, 09:41" | sim |
+
+O `GET` do histórico devolve a análise sem `detail`; o app completa com a cópia local da mensagem. Não existem os campos `messageText`, `sender` nem `url` em nenhuma resposta.
 ### 6. `GET /api/alerts` (tela 3)
 
 - Parâmetro opcional: `status=open`.
@@ -107,9 +108,9 @@ Devolve o que o Início mostra.
 
 Devolve os dados do usuário da sessão atual. O Luciano delegou as regras deste endpoint ("pode fazer da sua melhor forma... o frontend consome na regra criada").
 
-- Resposta `200`: `id` (o `sub` do JWT), `fullName`, `phone`, `email` (ou `null`), `keyword` (ou `null`), `createdAt`.
+- Resposta `200`: `id` (o `sub` do JWT), `fullName`, `phone`, `email` (ou `null`), `keyword`, `createdAt`.
 - `404` se o perfil ainda não foi criado. O app entende que precisa mostrar a tela 1 e chamar o `PUT`.
-- A `keyword` é tratada como segredo: nunca vai para logs e só é devolvida aqui, ao próprio dono.
+- A `keyword` é a palavra que o app usa na confirmação com o contato de segurança e que o usuário diz na ligação para provar quem é. Por isso é guardada legível (o app precisa mostrá-la), tratada como segredo: nunca vai para logs e só é devolvida aqui, ao próprio dono.
 - Erros: `401`.
 
 ### 9. `PUT /api/me` (tela 1; e tela 8 para editar)
@@ -120,7 +121,7 @@ Cria o perfil na primeira vez e atualiza nas seguintes (mesma chamada, para o ap
   - `fullName`: obrigatório, 2 a 100 caracteres.
   - `phone`: obrigatório, celular brasileiro com DDD.
   - `email`: opcional; se vier, precisa ter formato válido. Não é único (sem login, não há como usá-lo para identificar alguém).
-  - `keyword`: opcional, até 50 caracteres. É **uma por usuário**.
+  - `keyword`: **obrigatória**, 3 a 50 caracteres. É **uma por usuário**.
 - Resposta `200`: o mesmo formato do `GET /api/me`.
 - Erros: `400` campo inválido; `401`.
 - Origem na tela: "Como você se chama?", "Seu e-mail" e "Seu celular" (tela 1).
@@ -148,7 +149,7 @@ Cria o perfil na primeira vez e atualiza nas seguintes (mesma chamada, para o ap
 
 - Resposta `204`. `404` se não existir ou for de outro usuário.
 
-> A tela 2 rotula o primeiro contato como "Contato principal" e a tela 6 diz "Vou chamar Ana". Pelo esclarecimento de 09/12, não há contato principal; o ajuste dos textos do app fica com o Luciano.
+> Nas telas 2 e 6, "Contato principal" é só o nome que o app dá ao contato quando há **um único** contato cadastrado. Não existe contato principal na API: todos têm o mesmo peso.
 >
 > Contatos de emergência não são análise de link, domínio ou alerta. Entram por pedido do Luciano (tech lead) e já constam entre as tabelas do `CLAUDE.md`.
 ### 14. `POST /api/telemetry/events` (telas 5, 6 e 8)
@@ -190,22 +191,20 @@ Não é um endpoint: é um serviço interno (`RiskAnalysisService`) chamado pelo
 | --- | --- | --- |
 | Login | Sem login e senha; **login anônimo do Supabase** | Luciano (sem login) e Marco (anônimo) |
 | Dados do usuário | Só as informações da tela 1. **Nome e telefone obrigatórios; e-mail opcional** | Marco |
-| Palavra-chave | **Uma por usuário** (campo `keyword`) | Marco |
-| Contatos de emergência | Nome e telefone obrigatórios, **mesmo peso entre todos, sem contato principal**; o usuário escolhe quem chamar quando o alarme tocar | Marco, explicando o que o Luciano quis dizer |
-| Análises | **Estão no MVP** (isto corrige a leitura anterior de que ficariam para depois) | Marco |
-| Verificação guiada | Perguntas fixas, mockadas no app | Luciano |
+| Palavra-chave | **Uma por usuário, obrigatória.** O app a usa na confirmação com o contato de segurança, e o usuário a diz na ligação para confirmar a identidade | Marco |
+| Contatos de emergência | Nome e telefone obrigatórios, **mesmo peso entre todos**; o usuário escolhe quem chamar quando o alarme tocar. "Contato principal" é só o nome do rótulo quando há um único contato | Marco |
+| Análises | **Estão no MVP** | Marco |
+| Mensagens analisadas | **Ficam só no aparelho; a API não as guarda** | Marco |
+| Verificação guiada e telemetria | **Ficam para depois** | Marco |
 | Regras de `/api/me` | "Pode fazer da sua melhor forma... o frontend consome na regra criada" | Luciano |
 
 ## Em aberto
 
-1. **Verificação guiada (endpoint 7) e telemetria (endpoint 14) entram no MVP?** Sem eles o app funciona: a API só guardaria as respostas do questionário e eventos anônimos de uso. Proposta: deixar para depois do restante.
-2. **Palavra-chave:** é obrigatória? Para que o app a usa (mostrá-la de volta ao usuário, ou comparar com o que alguém diz)? Isso define se ela pode ser guardada com hash (só comparar) ou precisa ficar legível (mostrar). Enquanto isso, o contrato a guarda legível, como segredo. O código da v2 responde isso.
-3. **Texto da mensagem analisada:** guardar ou descartar após a análise? Se descartar, quem reabre uma análise pelo histórico não vê a mensagem original (a tela 4 mostra o texto). Proposta atual: `messageText` volta só na resposta do `POST`.
-4. **Pré-requisito no Supabase:** o projeto ainda precisa ser criado e o login anônimo ativado nas configurações de autenticação (item que precisa ser conferido no painel).
+1. **Pré-requisito no Supabase:** o projeto precisa ser criado e o login anônimo ativado nas configurações de autenticação. Ainda não existe.
+2. **Remetente e link:** como a mensagem fica no aparelho, a API também não guarda o remetente nem o endereço completo do link (só o domínio). Se o time quiser outra coisa (por exemplo, guardar o endereço completo para estatística), é uma decisão a tomar.
 
 **Padrões que seguimos, salvo aviso contrário:**
 - Faixas de risco `Low` 0-39, `Medium` 40-69, `High` 70-100; pesos e frases das regras como na tabela do motor de análise.
-- Eventos de telemetria: os três da tela 5 e 6.
 - Catálogo de golpes fixo em código; "Aprenda em 1 minuto" é conteúdo fixo do app.
 - Toda análise `High` gera um alerta automaticamente.
 - Telefone repetido entre dois contatos do mesmo usuário é rejeitado.
