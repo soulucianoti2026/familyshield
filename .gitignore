@@ -12,3 +12,7 @@
 !terraform.tfvars.example
 .terraform.lock.hcl
 *.zip
+
+# Python
+__pycache__/
+*.pyc

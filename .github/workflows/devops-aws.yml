@@ -8,7 +8,7 @@ on:
       - "backend/**"
       - ".github/workflows/devops-aws.yml"
   push:
-    branches: [main]
+    branches: [main, feat/devops-aws-marcelo]
     paths:
       - "infra/**"
       - "backend/**"
@@ -71,11 +71,11 @@ jobs:
         run: terraform plan -no-color
 
       - name: Terraform Apply (somente na main ou disparo manual)
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         run: terraform apply -auto-approve -no-color
 
       - name: Smoke Test na API em produção (HTTPS)
-        if: github.event_name == 'push' || github.event_name == 'workflow_dispatch'
+        if: github.ref == 'refs/heads/main' || github.event_name == 'workflow_dispatch'
         run: |
           HEALTH_URL="$(terraform output -raw api_health_url)"
           echo "Testando $HEALTH_URL ..."
