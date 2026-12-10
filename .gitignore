@@ -4,6 +4,19 @@
 .env.*
 !.env.example
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+backend.hcl
+!terraform.tfvars.example
+.terraform.lock.hcl
+*.zip
+
+# Python
+__pycache__/
+*.pyc
 # Generated files and local development settings
 **/build/
 **/.dart_tool/

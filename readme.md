@@ -113,7 +113,8 @@ A solução foi estruturada em uma arquitetura moderna, escalável, orientada a 
 Em alinhamento total com a **LGPD** e as diretrizes do desafio:
 * **Minimização de Dados:** O aplicativo não solicita nem armazena dados bancários, senhas, documentos pessoais ou acesso à lista de contatos do usuário.
 * **Sanitização Preventiva:** Antes de enviar qualquer texto para análise no backend, o app orienta o usuário a remover nomes completos, CPFs ou valores específicos.
-* **Isolamento de Credenciais:** Nenhuma chave sensível reside no código do cliente Flutter; toda comunicação crítica passa pelo **AWS API Gateway** e utiliza segredos injetados via **AWS Secrets Manager**.
+* **Isolamento de Credenciais:** Nenhuma chave sensível reside no código do cliente Flutter nem no repositório Git; toda comunicação crítica passa pelo **Amazon API Gateway** e utiliza segredos protegidos no **AWS Secrets Manager**.
+* **Logs em Conformidade com a LGPD:** Os logs estruturados no **Amazon CloudWatch Logs** registram apenas metadados técnicos (rota, status e classificação de risco) com retenção limitada a 7 dias, sem armazenar o texto das mensagens enviadas pelo usuário.
 
 ---
 
