@@ -22,8 +22,8 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 | 0 | Preparação do projeto | feito |
 | 1 | Banco (Postgres no Docker) e EF Core | feito e testado pelo Marco (container e migration funcionando) |
 | 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | rascunho pronto em `docs/CONTRATO-API.md`; 10 dúvidas para o Luciano |
-| 3 | Autenticação: validação do JWT do login anônimo do Supabase | código pronto; falta testar com um token real |
-| 4 | Dados do usuário: `GET` e `PUT /api/me` | |
+| 3 | Autenticação: validação do JWT do login anônimo do Supabase | feito e testado com token real |
+| 4 | Dados do usuário: `GET` e `PUT /api/me` | feito (falta testar com token real) |
 | 5 | Contatos de emergência (CRUD, sem contato principal) | |
 | 6 | Swagger com Bearer (dev) | |
 | 6.1 | Análises: motor de risco, histórico, alertas e início | |
@@ -124,4 +124,33 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
    - Rode a API (`dotnet run --project FamilyShield --launch-profile http`) e chame `GET /api/dev/whoami` com o cabeçalho `Authorization: Bearer <access_token>`. Esperado: `200` com `userId` preenchido e `isAnonymous: true`.
 
 **Pendências**
-- O RLS (Row Level Security) precisa ser ligado nas tabelas que o EF criar no Supabase, antes de qualquer dado real (migration do Passo 4).
+- O RLS (Row Level Security) precisa ser ligado nas tabelas que o EF criar no Supabase, antes de qualquer dado real. Resolvido na migration do Passo 4 (veja lá).
+
+---
+
+## Passo 4: Dados do usuário (`GET` e `PUT /api/me`)
+
+**O que foi feito**
+- `Models/User.cs`: entidade do perfil. O `Id` é o `sub` do JWT (não geramos id), então cada token aponta direto para a sua linha.
+- `Data/AppDbContext.cs`: `DbSet<User>` e tamanhos máximos das colunas.
+- Migration `CreateUsers`, com `ALTER TABLE "Users" ENABLE ROW LEVEL SECURITY` escrito à mão. Sem isso, a API REST do Supabase (aberta à chave pública) poderia ler a tabela. Nossa API não é afetada, pois conecta como dono da tabela. **Toda migration que criar tabela deve repetir essa linha.**
+- `Dtos/UpdateUserRequest.cs` (validações) e `Dtos/UserResponse.cs`: a entidade nunca sai da API.
+- `Services/IUserService.cs` e `UserService.cs`: busca o perfil e faz "criar ou atualizar" (upsert) no mesmo método.
+- `Controllers/MeController.cs`: `GET` e `PUT /api/me`. O id vem sempre do token, nunca da URL, então um usuário não alcança os dados de outro.
+- `Extensions/ClaimsPrincipalExtensions.cs`: `GetUserId()`, reaproveitado nos próximos endpoints.
+- Removidos o `DevController` e o `WhoAmIResponse` temporários do Passo 3.
+
+**Decisões**
+- O telefone é salvo **só com dígitos** (ex.: `47991234567`); a máscara é do app. Aceita entrada com máscara.
+- E-mail em branco vira `null`.
+- A palavra-chave é guardada legível (o app precisa mostrá-la) e nunca é escrita em logs.
+- Primeiro `PUT` simultâneo do mesmo usuário (duas chamadas no mesmo instante) pode dar erro 500 por chave duplicada. É muito improvável com um app só; fica anotado.
+
+**Como testar** (arquivo `FamilyShield/FamilyShield.http`, com o token do login anônimo)
+1. Aplicar a migration no Docker: `dotnet ef database update --project FamilyShield` (já aplicada aqui).
+2. `GET /api/me` antes de tudo: `404`.
+3. `PUT /api/me` com dados válidos: `200` e telefone só com dígitos. Repetir com outro nome: `200`, mesmo `id` e `createdAt`.
+4. `GET /api/me` de novo: `200` com os dados.
+5. `PUT` inválido (nome de 1 letra, telefone fixo, palavra-chave vazia): `400` com a lista de campos.
+6. Sem token: `401`. (Testado; o `/api/dev/whoami` agora também não existe mais.)
+

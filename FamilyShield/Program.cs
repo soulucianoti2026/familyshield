@@ -17,6 +17,9 @@ var connectionString = builder.Configuration.GetConnectionString("DefaultConnect
 
 builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connectionString));
 
+// Um UserService por requisição, junto com o DbContext que ele usa.
+builder.Services.AddScoped<FamilyShield.Services.IUserService, FamilyShield.Services.UserService>();
+
 // Autenticação: o app faz o login anônimo no Supabase e recebe um JWT.
 // A API apenas CONFERE esse token; não emite token nem guarda senha.
 // A URL do projeto não é segredo (as chaves públicas dela são abertas), por isso fica no appsettings.
@@ -32,7 +35,7 @@ builder.Services
         // do Supabase (JWKS), baixa e renova essas chaves. Nenhum segredo é necessário.
         options.Authority = supabaseIssuer;
         options.TokenValidationParameters.ValidIssuer = supabaseIssuer;
-        // Todo token de usuário do Supabase (inclusive anônimo) vem com esta audiência.
+        //Todo token de usuário do Supabase (inclusive anônimo) vem com esta audiência.
         options.TokenValidationParameters.ValidAudience = "authenticated";
     });
 
