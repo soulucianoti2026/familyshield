@@ -1,3 +1,4 @@
+using System.Text.Json.Serialization;
 using FamilyShield.Data;
 using FamilyShield.Exceptions;
 using FamilyShield.Services;
@@ -7,7 +8,9 @@ using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers();
+// Enums viram texto no JSON ("High", "FakeRelative"), como no contrato.
+builder.Services.AddControllers()
+    .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // A connection string nunca fica no código: user-secrets no desenvolvimento,
 // variável de ambiente (vinda do AWS Secrets Manager) em produção.
@@ -19,6 +22,10 @@ builder.Services.AddDbContext<AppDbContext>(options => options.UseNpgsql(connect
 
 builder.Services.AddScoped<IUserService, UserService>();
 builder.Services.AddScoped<IEmergencyContactService, EmergencyContactService>();
+builder.Services.AddScoped<IAnalysisService, AnalysisService>();
+builder.Services.AddScoped<IAlertService, AlertService>();
+builder.Services.AddScoped<IHomeService, HomeService>();
+builder.Services.AddSingleton<IRiskAnalysisService, RiskAnalysisService>();
 
 // Erros viram ProblemDetails (RFC 7807), inclusive o 500, sem expor detalhes internos.
 builder.Services.AddProblemDetails();
