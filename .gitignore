@@ -17,3 +17,14 @@ backend.hcl
 # Python
 __pycache__/
 *.pyc
+# Generated files and local development settings
+**/build/
+**/.dart_tool/
+**/.gradle/
+**/.cxx/
+**/.idea/
+**/.flutter-plugins-dependencies
+**/local.properties
+**/key.properties
+*.jks
+*.keystore

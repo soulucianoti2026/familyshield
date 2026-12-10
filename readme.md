@@ -1,15 +1,24 @@
 <div align="center">
-  <img src="caminho/para/sua/logo-digital-protect.png" alt="Digital Protect Logo" width="240"/>
+ <img width="1600" height="900" alt="image" src="https://github.com/user-attachments/assets/06366522-47b5-48db-bf71-f30f8e28e757" />
+
+
   
   # 🛡️ Family Shield
   **Proteção comportamental e prevenção contra golpes digitais para quem mais precisa.**
   
   *Um produto desenvolvido pela **Digital Protect — Digital Security Apps***
 
-  [![Flutter](https://shields.io)](https://flutter.dev)
-  [![AWS](https://shields.io)](https://amazon.com)
-  [![Supabase](https://shields.io)](https://supabase.com)
-  [![Figma](https://shields.io)](https://www.figma.com/design/GIyruqPGYT1xPPt3nOgrS9/Sem-t%C3%ADtulo?node-id=0-1&t=8sZ5UycOk3x8pn76-1)
+  <a href="https://flutter.dev"><img src="docs/assets/icons/flutter.svg" alt="Flutter" title="Flutter" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://aws.amazon.com"><img src="docs/assets/icons/aws.svg" alt="AWS" title="AWS" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://www.java.com"><img src="docs/assets/icons/java.svg" alt="Java" title="Java" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://dotnet.microsoft.com/languages/csharp"><img src="docs/assets/icons/csharp.svg" alt="C#" title="C#" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://supabase.com"><img src="docs/assets/icons/supabase.svg" alt="Supabase" title="Supabase" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://www.figma.com/design/GIyruqPGYT1xPPt3nOgrS9/Sem-t%C3%ADtulo?node-id=0-1&t=8sZ5UycOk3x8pn76-1"><img src="docs/assets/icons/figma.svg" alt="Figma" title="Figma" width="48" height="48" /></a>
 </div>
 
 ---
@@ -76,49 +85,7 @@ A interface do **Family Shield** foi pensada com foco em acessibilidade: tipogra
 
 A solução foi estruturada em uma arquitetura moderna, escalável, orientada a eventos (*serverless*) e com alto padrão de segurança na gestão de credenciais e dados.
 
-```mermaid
-flowchart LR
-    subgraph Frontend ["📱 Mobile App - Flutter"]
-        UI["Interface Acessível"]
-        Local["Armazenamento Local"]
-        HTTP["API Client HTTP"]
-    end
-
-    subgraph AWS ["☁️ Infraestrutura & Backend - AWS"]
-        APIGW["Amazon API Gateway (HTTP API v2)"]
-        Lambda["AWS Lambda (Python 3.12)"]
-        IAM["AWS IAM (Menor Privilégio)"]
-        Secrets["AWS Secrets Manager"]
-        Logs["Amazon CloudWatch Logs"]
-    end
-
-    subgraph DevOps ["⚙️ IaC & CI/CD"]
-        GHA["GitHub Actions"]
-        TF["Terraform (IaC)"]
-        S3[("Amazon S3 (Remote State)")]
-    end
-
-    subgraph BaaS ["🗄️ Dados & Autenticação - Supabase"]
-        Auth["Supabase Auth"]
-        DB[("PostgreSQL")]
-        Storage["Supabase Storage"]
-    end
-
-    UI <--> Local
-    UI <--> HTTP
-    HTTP <-->|HTTPS / JSON| APIGW
-    APIGW -->|Rotas /v1/*| Lambda
-    IAM -.->|Permissões| Lambda
-    Lambda <--> Secrets
-    Lambda --> Logs
-    APIGW --> Logs
-    Lambda <--> DB
-    HTTP <--> Auth
-    HTTP <--> Storage
-    GHA --> TF
-    TF <--> S3
-    TF -.->|Provisiona| AWS
-```
+![Arquitetura Family Shield: Mobile App Flutter, infraestrutura AWS com CloudWatch e APIs Java e C#](docs/assets/architecture.svg)
 
 ### Detalhamento das Camadas:
 
@@ -129,18 +96,15 @@ flowchart LR
 * **Armazenamento Local:** Cache seguro no dispositivo para histórico recente de consultas educativas e preferências do usuário, garantindo funcionamento rápido.
 
 #### 2. Infraestrutura, Backend e DevOps (AWS)
-* **Amazon API Gateway (HTTP API v2):** Porta de entrada única e segura (HTTPS/JSON) para as requisições do aplicativo, gerenciando o roteamento de endpoints (`/v1/health`, `/v1/analyze`), CORS e *throttling* (limitação de taxa para proteção contra abuso e controle de custos).
-* **AWS Lambda (Python 3.12):** Execução *serverless* do motor de análise de risco e processamento de regras comportamentais, com cache em memória de credenciais, garantindo custo otimizado e escalabilidade automática.
-* **AWS IAM:** Controle de acesso baseado no princípio do menor privilégio, restringindo a *Execution Role* da Lambda para acessar apenas logs e o segredo específico da aplicação.
-* **AWS Secrets Manager:** Gestão centralizada e proteção criptografada de chaves de API, credenciais do Supabase e tokens de integração, fora do código-fonte e do cliente mobile.
-* **Amazon CloudWatch Logs:** Observabilidade com logs estruturados em JSON e retenção curta (7 dias), sem registro do conteúdo sensível das mensagens analisadas.
-* **Terraform & Amazon S3 (IaC):** Provisionamento automatizado da infraestrutura como código em `infra/`, com *Remote State* criptografado, versionado e com *state locking* nativo no **Amazon S3** (usando configuração parcial `-backend-config` para não expor identificadores de conta no repositório).
-* **GitHub Actions (CI/CD):** Esteira automatizada em `.github/workflows/devops-aws.yml` que executa testes unitários em Python, validação e plano do Terraform (`fmt`, `validate`, `plan`) em Pull Requests, além de deploy (`apply`) e *smoke test* HTTPS na branch principal.
+* **Amazon API Gateway:** Porta de entrada única e segura para as requisições do aplicativo, gerenciando roteamento, throttling (limitação de taxa) e validação de payloads.
+* **Amazon CloudWatch:** Monitoramento de logs, métricas e alarmes dos serviços AWS.
+* **AWS Lambda:** Execução *serverless* do motor de análise de risco e processamento de regras comportamentais, garantindo custo otimizado e escalabilidade automática.
+* **AWS Secrets Manager:** Gestão centralizada, rotação e proteção criptografada de chaves de API, credenciais de banco de dados e tokens de integração.
 
-#### 3. Banco de Dados e Serviços (Supabase)
-* **PostgreSQL:** Banco de dados relacional robusto para armazenar padrões de golpes catalogados, regras de sinais de alerta, métricas anônimas de uso e trilhas educativas.
-* **Supabase Auth:** Gerenciamento simplificado e seguro de autenticação e sessões de usuários.
-* **Supabase Storage:** Armazenamento de ativos estáticos, áudios explicativos para usuários com dificuldade de leitura e materiais visuais da central educativa.
+#### 3. APIs Java e C#
+* **API Java:** Serviço de backend implementado em Java.
+* **API C#:** Serviço de backend implementado em C#.
+* **Integração:** APIs conectadas à camada AWS, com comunicação HTTP/JSON e credenciais mantidas fora do aplicativo mobile.
 
 ---
 
