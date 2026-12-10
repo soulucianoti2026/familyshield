@@ -78,34 +78,46 @@ A solução foi estruturada em uma arquitetura moderna, escalável, orientada a 
 
 ```mermaid
 flowchart LR
-    subgraph Frontend [📱 Mobile App - Flutter]
-        UI[Interface Acessível]
-        Local[Armazenamento Local]
-        HTTP[API Client HTTP]
+    subgraph Frontend ["📱 Mobile App - Flutter"]
+        UI["Interface Acessível"]
+        Local["Armazenamento Local"]
+        HTTP["API Client HTTP"]
     end
 
-    subgraph AWS [☁️ Infraestrutura & DevOps - AWS]
-        APIGW[Amazon API Gateway]
-        Router[AWS App Router]
-        Lambda[AWS Lambda]
-        Secrets[AWS Secrets Manager]
+    subgraph AWS ["☁️ Infraestrutura & Backend - AWS"]
+        APIGW["Amazon API Gateway (HTTP API v2)"]
+        Lambda["AWS Lambda (Python 3.12)"]
+        IAM["AWS IAM (Menor Privilégio)"]
+        Secrets["AWS Secrets Manager"]
+        Logs["Amazon CloudWatch Logs"]
     end
 
-    subgraph BaaS [🗄️ Dados & Autenticação - Supabase]
-        Auth[Supabase Auth]
-        DB[(PostgreSQL)]
-        Storage[Supabase Storage]
+    subgraph DevOps ["⚙️ IaC & CI/CD"]
+        GHA["GitHub Actions"]
+        TF["Terraform (IaC)"]
+        S3[("Amazon S3 (Remote State)")]
+    end
+
+    subgraph BaaS ["🗄️ Dados & Autenticação - Supabase"]
+        Auth["Supabase Auth"]
+        DB[("PostgreSQL")]
+        Storage["Supabase Storage"]
     end
 
     UI <--> Local
     UI <--> HTTP
     HTTP <-->|HTTPS / JSON| APIGW
-    APIGW --> Router
-    Router --> Lambda
+    APIGW -->|Rotas /v1/*| Lambda
+    IAM -.->|Permissões| Lambda
     Lambda <--> Secrets
+    Lambda --> Logs
+    APIGW --> Logs
     Lambda <--> DB
     HTTP <--> Auth
     HTTP <--> Storage
+    GHA --> TF
+    TF <--> S3
+    TF -.->|Provisiona| AWS
 ```
 
 ### Detalhamento das Camadas:
@@ -117,10 +129,13 @@ flowchart LR
 * **Armazenamento Local:** Cache seguro no dispositivo para histórico recente de consultas educativas e preferências do usuário, garantindo funcionamento rápido.
 
 #### 2. Infraestrutura, Backend e DevOps (AWS)
-* **Amazon API Gateway:** Porta de entrada única e segura para as requisições do aplicativo, gerenciando roteamento, throttling (limitação de taxa) e validação de payloads.
-* **AWS App Router:** Orquestração inteligente de rotas e direcionamento de fluxos entre os microsserviços de análise heurística/IA e módulos educativos.
-* **AWS Lambda:** Execução *serverless* do motor de análise de risco e processamento de regras comportamentais, garantindo custo otimizado e escalabilidade automática.
-* **AWS Secrets Manager:** Gestão centralizada, rotação e proteção criptografada de chaves de API, credenciais de banco de dados e tokens de integração.
+* **Amazon API Gateway (HTTP API v2):** Porta de entrada única e segura (HTTPS/JSON) para as requisições do aplicativo, gerenciando o roteamento de endpoints (`/v1/health`, `/v1/analyze`), CORS e *throttling* (limitação de taxa para proteção contra abuso e controle de custos).
+* **AWS Lambda (Python 3.12):** Execução *serverless* do motor de análise de risco e processamento de regras comportamentais, com cache em memória de credenciais, garantindo custo otimizado e escalabilidade automática.
+* **AWS IAM:** Controle de acesso baseado no princípio do menor privilégio, restringindo a *Execution Role* da Lambda para acessar apenas logs e o segredo específico da aplicação.
+* **AWS Secrets Manager:** Gestão centralizada e proteção criptografada de chaves de API, credenciais do Supabase e tokens de integração, fora do código-fonte e do cliente mobile.
+* **Amazon CloudWatch Logs:** Observabilidade com logs estruturados em JSON e retenção curta (7 dias), sem registro do conteúdo sensível das mensagens analisadas.
+* **Terraform & Amazon S3 (IaC):** Provisionamento automatizado da infraestrutura como código em `infra/`, com *Remote State* criptografado, versionado e com *state locking* nativo no **Amazon S3** (usando configuração parcial `-backend-config` para não expor identificadores de conta no repositório).
+* **GitHub Actions (CI/CD):** Esteira automatizada em `.github/workflows/devops-aws.yml` que executa testes unitários em Python, validação e plano do Terraform (`fmt`, `validate`, `plan`) em Pull Requests, além de deploy (`apply`) e *smoke test* HTTPS na branch principal.
 
 #### 3. Banco de Dados e Serviços (Supabase)
 * **PostgreSQL:** Banco de dados relacional robusto para armazenar padrões de golpes catalogados, regras de sinais de alerta, métricas anônimas de uso e trilhas educativas.
@@ -134,7 +149,8 @@ flowchart LR
 Em alinhamento total com a **LGPD** e as diretrizes do desafio:
 * **Minimização de Dados:** O aplicativo não solicita nem armazena dados bancários, senhas, documentos pessoais ou acesso à lista de contatos do usuário.
 * **Sanitização Preventiva:** Antes de enviar qualquer texto para análise no backend, o app orienta o usuário a remover nomes completos, CPFs ou valores específicos.
-* **Isolamento de Credenciais:** Nenhuma chave sensível reside no código do cliente Flutter; toda comunicação crítica passa pelo **AWS API Gateway** e utiliza segredos injetados via **AWS Secrets Manager**.
+* **Isolamento de Credenciais:** Nenhuma chave sensível reside no código do cliente Flutter nem no repositório Git; toda comunicação crítica passa pelo **Amazon API Gateway** e utiliza segredos protegidos no **AWS Secrets Manager**.
+* **Logs em Conformidade com a LGPD:** Os logs estruturados no **Amazon CloudWatch Logs** registram apenas metadados técnicos (rota, status e classificação de risco) com retenção limitada a 7 dias, sem armazenar o texto das mensagens enviadas pelo usuário.
 
 ---
 
