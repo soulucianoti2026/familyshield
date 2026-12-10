@@ -1,0 +1,71 @@
+@FamilyShield_HostAddress = http://localhost:5264
+# Cole aqui o access_token do login anônimo do Supabase (não commitar token real).
+@token = <access_token>
+
+### Passo 4: dados do usuário
+# 404 antes do primeiro PUT; depois devolve o perfil.
+GET {{FamilyShield_HostAddress}}/api/me
+Authorization: Bearer {{token}}
+
+### Cria (ou atualiza) o perfil. Esperado: 200 com o telefone só com dígitos.
+PUT {{FamilyShield_HostAddress}}/api/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "Maria da Silva",
+  "phone": "(47) 99123-4567",
+  "email": "maria@exemplo.com",
+  "keyword": "girassol"
+}
+
+### Inválido (nome curto, telefone fixo, sem palavra-chave). Esperado: 400.
+PUT {{FamilyShield_HostAddress}}/api/me
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{
+  "fullName": "M",
+  "phone": "4733334444",
+  "keyword": ""
+}
+
+### Passo 5: contatos de emergência (o 4º POST deve dar 409; telefone repetido, 400)
+POST {{FamilyShield_HostAddress}}/api/emergency-contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Ana Souza", "phone": "47988887777", "relationship": "Filha" }
+
+###
+GET {{FamilyShield_HostAddress}}/api/emergency-contacts
+Authorization: Bearer {{token}}
+
+### Passo 6.1: mensagem da tela 4 (esperado: 92, High, FakeRelative, 3 sinais)
+POST {{FamilyShield_HostAddress}}/api/analyses/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "text": "Oi mãe, sou eu. Troquei de número. Preciso que você faça um PIX urgente agora, em até 30 minutos.", "channel": "WhatsApp" }
+
+### Link da tela 7 (esperado: 88, High, FakeDelivery)
+POST {{FamilyShield_HostAddress}}/api/analyses/links
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "url": "https://bit.ly/entrega-retida", "messageText": "Sua encomenda foi retida. Pague a taxa agora para liberar!", "channel": "SMS" }
+
+###
+GET {{FamilyShield_HostAddress}}/api/analyses?page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+###
+GET {{FamilyShield_HostAddress}}/api/alerts?status=open
+Authorization: Bearer {{token}}
+
+###
+GET {{FamilyShield_HostAddress}}/api/home
+Authorization: Bearer {{token}}
+
+### Saúde (sem token)
+GET {{FamilyShield_HostAddress}}/health

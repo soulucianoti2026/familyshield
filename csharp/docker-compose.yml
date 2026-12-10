@@ -1,0 +1,19 @@
+# Postgres local apenas para desenvolvimento. Em produção o banco é o Supabase.
+services:
+  db:
+    image: postgres:17
+    container_name: familyshield-db
+    environment:
+      POSTGRES_DB: familyshield
+      POSTGRES_USER: familyshield
+      # A senha vem do arquivo .env (que não é versionado). Veja o .env.example.
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Defina POSTGRES_PASSWORD no arquivo .env}
+    ports:
+      # Porta 5433 no computador para não conflitar com um Postgres já instalado na 5432.
+      - "5433:5432"
+    volumes:
+      # Volume nomeado: os dados sobrevivem a "docker compose down".
+      - familyshield-data:/var/lib/postgresql/data
+
+volumes:
+  familyshield-data:
