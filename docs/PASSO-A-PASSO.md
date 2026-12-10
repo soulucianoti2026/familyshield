@@ -22,7 +22,7 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 | 0 | Preparação do projeto | feito |
 | 1 | Banco (Postgres no Docker) e EF Core | feito e testado pelo Marco (container e migration funcionando) |
 | 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | rascunho pronto em `docs/CONTRATO-API.md`; 10 dúvidas para o Luciano |
-| 3 | Autenticação: validação do JWT do login anônimo do Supabase (precisa do projeto Supabase criado) | |
+| 3 | Autenticação: validação do JWT do login anônimo do Supabase | código pronto; falta testar com um token real |
 | 4 | Dados do usuário: `GET` e `PUT /api/me` | |
 | 5 | Contatos de emergência (CRUD, sem contato principal) | |
 | 6 | Swagger com Bearer (dev) | |
@@ -95,3 +95,33 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 **Atualização do Passo 2 (decisões do Marco):** as análises **entram no MVP** (isto corrige a leitura anterior de que ficariam para depois). Login anônimo do Supabase; usuário só com os dados da tela 1 (nome e telefone obrigatórios, e-mail opcional); palavra-chave por usuário; contatos de emergência com nome e telefone obrigatórios e o mesmo peso (sem contato principal). Verificação guiada e telemetria aguardam confirmação.
 
 **Atualização do Passo 2 (mais decisões do Marco):** palavra-chave obrigatória e por usuário (o app a usa na confirmação com o contato de segurança e o usuário a diz na ligação); mensagens analisadas ficam **só no aparelho** (a API não guarda texto, remetente nem endereço completo do link, só o domínio); verificação guiada e telemetria ficam para depois. "Contato principal" nas telas é só o rótulo para quando há um único contato.
+
+---
+
+## Passo 3: Autenticação (validação do JWT do Supabase)
+
+**O que foi feito**
+- Pacote `Microsoft.AspNetCore.Authentication.JwtBearer` 10.0.16.
+- `appsettings.json`: `Supabase:ProjectUrl` com a URL do projeto. Não é segredo.
+- `Program.cs`: o app faz o login anônimo no Supabase e recebe um JWT; a API só **confere** o token.
+  - `Authority` aponta para `<url>/auth/v1`. A biblioteca descobre sozinha as chaves públicas (JWKS) do projeto e as renova. Nenhum segredo é necessário, porque o projeto usa chaves assimétricas (ES256).
+  - Emissor e audiência (`authenticated`) são conferidos.
+  - **Política padrão: todo endpoint exige token.** Rotas públicas (como `/health`) precisam de `[AllowAnonymous]`. Assim, esquecer o `[Authorize]` nunca deixa uma rota aberta.
+- Endpoint **temporário** `GET /api/dev/whoami` (`Controllers/DevController.cs`): devolve o id do usuário e se ele é anônimo, só no ambiente Development. Será removido no Passo 4.
+
+**Por quê**
+- Validar a assinatura localmente é rápido e não depende de chamar o Supabase a cada requisição.
+- O `sub` do token é o id do usuário; todo dado nosso vai ser ligado a ele.
+
+**Banco em produção (decisão):** pooler do Supabase em **modo sessão** (porta 5432, host `aws-…pooler.supabase.com`, usuário `postgres.<ref>`), porque funciona por IPv4 e o Npgsql usa prepared statements (que o modo transação, porta 6543, não suporta). A connection string vai para o AWS Secrets Manager. No desenvolvimento continua o Postgres do Docker.
+
+**Como testar**
+1. Sem token: `GET http://localhost:5264/api/dev/whoami` deve devolver `401`. (Testado.)
+2. Token falso: também `401`. (Testado.)
+3. Com um token real do login anônimo:
+   - No painel do Supabase, ative o login anônimo (Authentication) e copie a **publishable key** (Project Settings > API Keys). Ela é pública por definição, mas não precisa vir para o repositório.
+   - Peça um token anônimo (PowerShell): `Invoke-RestMethod -Method Post -Uri "https://qbsxreaovpwwtxtzldbv.supabase.co/auth/v1/signup" -Headers @{ apikey = "<publishable key>" } -ContentType "application/json" -Body "{}"` e copie o campo `access_token`.
+   - Rode a API (`dotnet run --project FamilyShield --launch-profile http`) e chame `GET /api/dev/whoami` com o cabeçalho `Authorization: Bearer <access_token>`. Esperado: `200` com `userId` preenchido e `isAnonymous: true`.
+
+**Pendências**
+- O RLS (Row Level Security) precisa ser ligado nas tabelas que o EF criar no Supabase, antes de qualquer dado real (migration do Passo 4).
