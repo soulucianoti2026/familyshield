@@ -8,10 +8,17 @@
   
   *Um produto desenvolvido pela **Digital Protect — Digital Security Apps***
 
-  [![Flutter](https://shields.io)](https://flutter.dev)
-  [![AWS](https://shields.io)](https://amazon.com)
-  [![Supabase](https://shields.io)](https://supabase.com)
-  [![Figma](https://shields.io)](https://www.figma.com/design/GIyruqPGYT1xPPt3nOgrS9/Sem-t%C3%ADtulo?node-id=0-1&t=8sZ5UycOk3x8pn76-1)
+  <a href="https://flutter.dev"><img src="docs/assets/icons/flutter.svg" alt="Flutter" title="Flutter" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://aws.amazon.com"><img src="docs/assets/icons/aws.svg" alt="AWS" title="AWS" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://www.java.com"><img src="docs/assets/icons/java.svg" alt="Java" title="Java" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://dotnet.microsoft.com/languages/csharp"><img src="docs/assets/icons/csharp.svg" alt="C#" title="C#" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://supabase.com"><img src="docs/assets/icons/supabase.svg" alt="Supabase" title="Supabase" width="48" height="48" /></a>
+  &nbsp;
+  <a href="https://www.figma.com/design/GIyruqPGYT1xPPt3nOgrS9/Sem-t%C3%ADtulo?node-id=0-1&t=8sZ5UycOk3x8pn76-1"><img src="docs/assets/icons/figma.svg" alt="Figma" title="Figma" width="48" height="48" /></a>
 </div>
 
 ---
