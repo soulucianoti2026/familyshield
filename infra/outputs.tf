@@ -22,3 +22,18 @@ output "lambda_function_arn" {
   description = "ARN da função AWS Lambda"
   value       = aws_lambda_function.api.arn
 }
+
+output "api_base_url" {
+  description = "URL base HTTPS do API Gateway (para usar no app Flutter)"
+  value       = aws_apigatewayv2_api.http_api.api_endpoint
+}
+
+output "api_health_url" {
+  description = "Endpoint de health check"
+  value       = "${aws_apigatewayv2_api.http_api.api_endpoint}/v1/health"
+}
+
+output "api_analyze_url" {
+  description = "Endpoint de análise de mensagens"
+  value       = "${aws_apigatewayv2_api.http_api.api_endpoint}/v1/analyze"
+}
