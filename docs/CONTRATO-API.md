@@ -203,6 +203,9 @@ Não é um endpoint: é um serviço interno (`RiskAnalysisService`) chamado pelo
 1. **Pré-requisito no Supabase:** o projeto precisa ser criado e o login anônimo ativado nas configurações de autenticação. Ainda não existe.
 2. **Remetente e link:** como a mensagem fica no aparelho, a API também não guarda o remetente nem o endereço completo do link (só o domínio). Se o time quiser outra coisa (por exemplo, guardar o endereço completo para estatística), é uma decisão a tomar.
 
+3. **Definições do `GET /api/home` (propostas, a confirmar com o Luciano):** `analysesToday` conta as análises do dia (horário de Brasília); `attentionRequests` conta os alertas de hoje; `protectionActive` é verdadeiro quando o perfil existe e há ao menos um contato de emergência; `userName` é o nome completo (ou `null`).
+4. **Alertas:** não há tela para fechá-los, então todo alerta é "em aberto". O título do alerta é fixo por tipo de golpe.
+
 **Padrões que seguimos, salvo aviso contrário:**
 - Faixas de risco `Low` 0-39, `Medium` 40-69, `High` 70-100; pesos e frases das regras como na tabela do motor de análise.
 - Catálogo de golpes fixo em código; "Aprenda em 1 minuto" é conteúdo fixo do app.

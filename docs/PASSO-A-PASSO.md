@@ -23,7 +23,7 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 | 1 | Banco (Postgres no Docker) e EF Core | feito e testado pelo Marco (container e migration funcionando) |
 | 2 | Contrato da API (SCRUM-17), a partir das telas do Figma | rascunho pronto em `docs/CONTRATO-API.md`; 10 dúvidas para o Luciano |
 | 3 | Autenticação: validação do JWT do login anônimo do Supabase | feito e testado com token real |
-| 4 | Dados do usuário: `GET` e `PUT /api/me` | feito (falta testar com token real) |
+| 4 | Dados do usuário: `GET` e `PUT /api/me` | feito e testado com token real |
 | 5 | Contatos de emergência (CRUD, sem contato principal) | |
 | 6 | Swagger com Bearer (dev) | |
 | 6.1 | Análises: motor de risco, histórico, alertas e início | |
@@ -153,4 +153,29 @@ Diário do que foi feito e por quê. Atualizado a cada passo.
 4. `GET /api/me` de novo: `200` com os dados.
 5. `PUT` inválido (nome de 1 letra, telefone fixo, palavra-chave vazia): `400` com a lista de campos.
 6. Sem token: `401`. (Testado; o `/api/dev/whoami` agora também não existe mais.)
+
+---
+
+## Passos 5 a 9 (feitos em sequência, a pedido do Marco)
+
+**Passo 5: contatos de emergência.** `Models/EmergencyContact`, `EmergencyContactService` e `EmergencyContactsController` (`GET`, `POST`, `PUT`, `DELETE /api/emergency-contacts`). Limite de 3 contatos (`409`), telefone repetido do mesmo usuário (`400`), todos com o mesmo peso. Toda consulta filtra por `UserId` do token: contato de outro usuário responde `404`. Sem chave estrangeira para `User`, porque o app pode cadastrar contatos antes do perfil.
+
+**Passo 6.1: análises, alertas e início.**
+- `RiskAnalysisService`: as 5 regras do contrato (pesos 40/25/27 e 50/38). Verificado: o exemplo da tela 4 dá **92** e o da tela 7 dá **88**. O texto é comparado sem acento e sem maiúsculas. Nunca acessa o link enviado.
+- `AnalysisService`: `POST /api/analyses/messages`, `POST /api/analyses/links`, `GET /api/analyses/{id}`, `GET /api/analyses` (paginado, `pageSize` até 50). Só o resultado é guardado (nunca o texto, o remetente ou o link completo); o trecho `detail` de cada sinal só vem na resposta do `POST`.
+- Análise `High` cria um alerta na mesma gravação. `GET /api/alerts` lista os alertas (`status=open` é o único valor aceito).
+- `GET /api/home`: `userName` (ou `null` sem perfil), `analysesToday` (dia de Brasília, UTC-3), `attentionRequests` (alertas de hoje), `protectionActive` (perfil criado e ao menos um contato) e `latestAlert`. As três últimas definições são **propostas minhas**: a tela não as explica (ver "Em aberto" no contrato).
+- Migrations `CreateEmergencyContacts` e `CreateAnalysesAndAlerts`, ambas com RLS ligado.
+
+**Passo 6: Swagger.** Swashbuckle com o esquema Bearer (botão "Authorize"), disponível só em Development, em `/swagger`. O Swagger de produção (SCRUM-19) fica desligado de propósito; liga-se depois, se o time quiser.
+
+**Passo 7: erros.** `ApiException` + `ApiExceptionHandler` devolvem `ProblemDetails`; erro inesperado vira `500` genérico e o detalhe só vai para o log. CORS não foi configurado: o app Flutter é nativo e não usa CORS (só seria preciso para um app web).
+
+**Passo 8: `/health` e Dockerfile.** `GET /health` público (não toca no banco), usado pelo App Runner. O `Dockerfile` (na raiz) usa duas etapas e escuta na porta 8080. Construí a imagem e testei no Docker: `/health` 200, `/api/home` 401 e Swagger desligado. O redirecionamento HTTPS só vale em Development, porque o TLS termina na AWS.
+
+**Passo 9: AWS.** `docs/GUIA-AWS.md` com o passo a passo (migrations no Supabase, Secrets Manager, ECR, App Runner, IAM, API Gateway). Nenhum recurso foi criado.
+
+**Como testar tudo** (`FamilyShield/FamilyShield.http`, com um token do login anônimo): `PUT /api/me`; criar contatos e conferir `409` no quarto; `POST /api/analyses/messages` com a mensagem da tela 4 (92, `High`, 3 sinais) e `/links` com `bit.ly` mais a mensagem da tela 7 (88); `GET /api/alerts` (2 alertas); `GET /api/home`; `GET /api/analyses`. Também dá para usar o Swagger em `/swagger`.
+
+**Ainda não feito (combinado):** verificação guiada (endpoint 7) e telemetria (endpoint 14), adiadas.
 

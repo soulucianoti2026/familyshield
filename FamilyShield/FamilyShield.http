@@ -29,3 +29,43 @@ Content-Type: application/json
   "phone": "4733334444",
   "keyword": ""
 }
+
+### Passo 5: contatos de emergência (o 4º POST deve dar 409; telefone repetido, 400)
+POST {{FamilyShield_HostAddress}}/api/emergency-contacts
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "name": "Ana Souza", "phone": "47988887777", "relationship": "Filha" }
+
+###
+GET {{FamilyShield_HostAddress}}/api/emergency-contacts
+Authorization: Bearer {{token}}
+
+### Passo 6.1: mensagem da tela 4 (esperado: 92, High, FakeRelative, 3 sinais)
+POST {{FamilyShield_HostAddress}}/api/analyses/messages
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "text": "Oi mãe, sou eu. Troquei de número. Preciso que você faça um PIX urgente agora, em até 30 minutos.", "channel": "WhatsApp" }
+
+### Link da tela 7 (esperado: 88, High, FakeDelivery)
+POST {{FamilyShield_HostAddress}}/api/analyses/links
+Authorization: Bearer {{token}}
+Content-Type: application/json
+
+{ "url": "https://bit.ly/entrega-retida", "messageText": "Sua encomenda foi retida. Pague a taxa agora para liberar!", "channel": "SMS" }
+
+###
+GET {{FamilyShield_HostAddress}}/api/analyses?page=1&pageSize=20
+Authorization: Bearer {{token}}
+
+###
+GET {{FamilyShield_HostAddress}}/api/alerts?status=open
+Authorization: Bearer {{token}}
+
+###
+GET {{FamilyShield_HostAddress}}/api/home
+Authorization: Bearer {{token}}
+
+### Saúde (sem token)
+GET {{FamilyShield_HostAddress}}/health
