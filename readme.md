@@ -89,7 +89,8 @@ A interface do **Family Shield** foi pensada com foco em acessibilidade: tipogra
 
 ## 🏗️ Arquitetura e Stack Tecnológica
 
-A solução foi estruturada em uma arquitetura moderna, escalável, orientada a eventos (*serverless*) e com alto padrão de segurança na gestão de credenciais e dados.
+A solucao foi estruturada em uma arquitetura moderna, escalável, orientada a eventos (*serverless*) e com alto padrão de segurança na gestão de credenciais e dados.
+
 
 ![Arquitetura Family Shield: Mobile App Flutter, infraestrutura AWS com CloudWatch e APIs Java e C#](docs/assets/architecture.svg)
 
