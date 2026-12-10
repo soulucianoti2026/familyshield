@@ -9,6 +9,7 @@
 *.tfstate
 *.tfstate.*
 *.tfvars
+backend.hcl
 !terraform.tfvars.example
 .terraform.lock.hcl
 *.zip
